@@ -9,7 +9,7 @@ one row per field (session, block path, own-payload offset, type, value, note). 
 against the files. Every vector has rows; a row with block path `-` marks one with no field to check
 (a noise baseline, a reference file, or a change Pro Tools doesn't save) and says why.
 
-321 files.
+320 sessions (the corpus, chapter 0), and 1 other file (`md_program.mid`).
 
 ## 1 Container
 
@@ -250,8 +250,8 @@ against the files. Every vector has rows; a row with block path `-` marks one wi
 | `mx_pan_51_b` | `mx_pan_51_5` | track 1 unlink front/rear, track 2 solo, track 3 mute, track 5 front X -30, rear X +60, F/R 0, centre 0 % |
 | `mx_pan_712` | `base` | six tracks on a 7.1.2 output: defaults, height 50, size 30, side 40 %, height mode Wedge, front X -30 |
 | `mx_pan_712_hgt` | `mx_pan_712` | track 1 height off, track 3 zones "front and sides" |
-| `mx_pan_712_yel` | `mx_pan_712_hgt` | track 4 height mode Sphere, track 6 Ceiling clicked twice (yellow state) |
-| `mx_pan_712_yel2` | `mx_pan_712_yel` | track 5 Wedge clicked again (yellow state) |
+| `mx_pan_712_yel` | `mx_pan_712_hgt` | track 4 height mode Sphere, track 6 Ceiling clicked twice (button yellow: height automation override off) |
+| `mx_pan_712_yel2` | `mx_pan_712_yel` | track 5 Wedge clicked again (button yellow: height automation override off) |
 | `mx_mute` | `tr_mono_1` | mute TRK_A |
 | `mx_solo` | `tr_mono_1` | solo TRK_A |
 | `mx_trackdelay` | `tr_mono_1` | track delay offset +100 samples |

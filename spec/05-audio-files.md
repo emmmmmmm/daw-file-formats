@@ -65,8 +65,8 @@ originator's length L and the time reference's width w:
 | +0x5e+L+w | FILETIME | time stamp |
 | +0x9e+L+w | 32 bytes | the file's SMPTE UMID (`06 0a 2b 34 ...`, the same as in the WAV's `bext` chunk; layout in E.1) |
 
-With `Pro Tools` and a 4-byte time reference these are +0x62, +0x66, +0x6b and +0xab. All 165 `2106` records of
-the corpus follow this layout.
+With `Pro Tools` and a 4-byte time reference these are +0x62, +0x66, +0x6b and +0xab. Every `2106` record in
+the corpus follows this layout.
 
 **Changes to the list:**
 - *Clear Unused* removes the file node, its `1003` record and its clips; the remaining indices close up.
@@ -101,7 +101,7 @@ the WAVs as Pro Tools left them.
 
 ## Test vectors
 `cl_import`, `cl_import_2`, `cl_stereo`, `af_order`, `af_third` (stereo 44.1 kHz import, converted),
-`af_clear_unused`, `ren_clip_only`, `ren_clip_file`, `cl_place_rr_3` (files
+`af_clear_unused`, `ren/ren_clip_only`, `ren/ren_clip_file`, `cl_place_rr_3` (files
 in two folders), `el_poly` (analysis written into the WAV), `cl_51_place_b` (interleaved 6-channel file, WAV
 chunks), `af_utf8` (non-ASCII file name).
-Parents: `cl_place_rr` (a second SRC_QQ placement), `ren_base` (of the rename pair).
+Parents: `cl_place_rr` (a second SRC_QQ placement), `ren/ren_base` (of the rename pair).

@@ -194,8 +194,8 @@ mx_pan_51_5,base,9,"five tracks on a 5.1 output: panned FL, FR, RL, RR; the fift
 mx_pan_51_b,mx_pan_51_5,9,"track 1 unlink front/rear, track 2 solo, track 3 mute, track 5 front X -30, rear X +60, F/R 0, centre 0 %"
 mx_pan_712,base,9,"six tracks on a 7.1.2 output: defaults, height 50, size 30, side 40 %, height mode Wedge, front X -30"
 mx_pan_712_hgt,mx_pan_712,9,"track 1 height off, track 3 zones ""front and sides"""
-mx_pan_712_yel,mx_pan_712_hgt,9,"track 4 height mode Sphere, track 6 Ceiling clicked twice (yellow state)"
-mx_pan_712_yel2,mx_pan_712_yel,9,track 5 Wedge clicked again (yellow state)
+mx_pan_712_yel,mx_pan_712_hgt,9,"track 4 height mode Sphere, track 6 Ceiling clicked twice (button yellow: height automation override off)"
+mx_pan_712_yel2,mx_pan_712_yel,9,track 5 Wedge clicked again (button yellow: height automation override off)
 mx_mute,tr_mono_1,9,mute TRK_A
 mx_solo,tr_mono_1,9,solo TRK_A
 mx_trackdelay,tr_mono_1,9,track delay offset +100 samples

@@ -504,8 +504,8 @@ mx_pan_712_hgt,2624/261c/261b/260d/260c/260a#10,0x1c,i16,0,track 1 height enable
 mx_pan_712_hgt,2624/261c#2/261b/260d/260c/260a#12,0x1c,i16,1,track 3 zones: Front and Side
 mx_pan_712_yel,2624/261c#3/261b/260d/260c/260a#11,0x1c,i16,2,track 4 height mode: Sphere
 mx_pan_712_yel,2624/261c#5/261b/260d/260c/260a#11,0x1c,i16,3,track 6 height mode: Ceiling
-mx_pan_712_yel,2624/261c#5/261b/260d/1029,0x107,u8,1,track 6 height mode doesn't override height automation (yellow state)
-mx_pan_712_yel2,2624/261c#4/261b/260d/1029,0x107,u8,1,track 5 yellow state
+mx_pan_712_yel,2624/261c#5/261b/260d/1029,0x107,u8,1,track 6 height automation override off (yellow)
+mx_pan_712_yel2,2624/261c#4/261b/260d/1029,0x107,u8,1,track 5 height automation override off (yellow)
 mx_send_a,2624/261c/261b/260d#1/260e,0x26,str,Bus 1-2,send A destination bus
 mx_send_a,2624/261c/261b/260d#1/260a,0x1c,i16,-100,send A level: -10.0 dB
 mx_out_bus,2624/261c/261b/260d/260e,0x26,str,Bus 1-2,output bus

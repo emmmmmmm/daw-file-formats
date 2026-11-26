@@ -26,7 +26,7 @@ All of them carry a u32 count at +0x02.
 The bytes after the UID repeat the lane indices in some form (*inferred*). Ignore them.
 
 **Lane `1052` / `1057` / `1053`:** +0x02 `str` name (= the playlist name), N+0x04 u8 **timebase** (1 samples, 2
-ticks). `1057` (MIDI) also carries the playlist UID. The lane's children are the placements.
+ticks; not the parameter-record enum, 2.2). `1057` (MIDI) also carries the playlist UID. The lane's children are the placements.
 
 **Track -> playlist:** the **active playlist has the track's name**, because Pro Tools renames the track after
 its active playlist and keeps playlist names unique. Match the track name (8.1) against `1014` (audio) or the
@@ -110,8 +110,7 @@ fade per lane.
 - Closing the fade dialog with OK and no change writes nothing, and an undone change leaves no trace (only the
   clip's modification stamp changes, Appendix B).
 
-**Curve formula** (fade-in, t = 0..1, gain g; fitted from screenshots, exponent good to about +-10 %):
-`p = 1 + |v| / 1280`
+**Curve formula** (fade-in, t = 0..1, gain g; approximated from screenshots of the fade dialog): `p = 1 + |v| / 1280`
 - Standard: v < 0 -> `g = 1 - (1 - t)^p`; v >= 0 -> `g = t^p`.
 - S-curve, v >= 0: `g = 0.5 (2t)^p` for t < 0.5, else `1 - 0.5 (2 - 2t)^p`.
 - S-curve, v < 0: `g = 0.5 (1 - (1 - 2t)^p)` for t < 0.5, else `0.5 + 0.5 (2t - 1)^p`.
@@ -121,6 +120,9 @@ fade per lane.
 - **Equal power**, Standard with v = 0: `g = sin(pi/2 * t)`, measured within 0.01. For other shapes, apply
   `sin(pi/2 * g)` to the equal-gain curve (*inferred*).
 - **Preset 6** (slow concave): `g ~ t^3.2` (*sampled*). The other presets are not measured.
+
+**Accuracy.** For |v| up to about 8000 the formula is within 10 % of the fit. At the ends of the range (|v| = 32768) the curve
+is nearly vertical and spans few pixels, and the fits are 15-17 % off, in both directions. T
 
 ## 7.5 Loops `104f/242b`
 A looped placement (+0x15 = `01`) has a child `242b`:

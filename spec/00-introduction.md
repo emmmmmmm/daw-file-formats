@@ -24,10 +24,13 @@ endorsed by Avid. Pro Tools is a trademark of Avid Technology.
   the I/O setup, Dolby Atmos / object tracks, ARA state, Track > Commit. See Appendix D.
 
 ## How the data was obtained
-Black-box differential analysis. About 300 sessions were made by hand in Pro Tools, each derived from a parent
-session by **one** change (move a clip, set a fader, add a fade ...). Comparing each pair block by block shows
-which bytes encode that change. Every field is backed by such a pair, listed as a test vector at the end of each
-chapter and in Appendix C. No Pro Tools code was disassembled, and no Avid SDK or scripting API was used.
+Black-box differential analysis. Sessions were made by hand in Pro Tools, each derived from a parent session by
+**one** change (move a clip, set a fader, add a fade ...). Comparing each pair block by block shows which bytes
+encode that change. Every field is backed by such a pair, listed as a test vector at the end of each chapter and
+in Appendix C. No Pro Tools code was disassembled, and no Avid SDK or scripting API was used.
+
+**The corpus** is the set of published test vectors (Appendix C, [`data/sessions`](../data/sessions)): 320 sessions.
+Statements about "every session" or "the corpus" refer to it.
 
 The container layer (encryption, block structure) and the clip three-point encoding were first documented by
 the **ptformat** project (github.com/zamaudio/ptformat, PT 5-12). Their findings still apply.
@@ -67,6 +70,8 @@ structure.
 | **track marker** | a marker on a track's own marker lane instead of the Markers ruler (12.3) |
 | **channel strip** * | a track's mixer data in `2624` (9.1) |
 | **bus**, **sub-path** | a named internal signal path from the I/O Setup (`Bus 3-4`); a sub-path is one or more channels of it (`Bus 3`) (9.5) |
+| **height mode** | how the surround panner handles height: Freeform, Wedge, Sphere or Ceiling (panner parameter 11, 9.4) |
+| **height automation override** * | whether the height mode overrides height automation: the blue (on, default) or yellow (off) state of the mode button (9.2) |
 | **send**, **FMP** | a feed from a track to a bus, slots A-J; *Follow Main Pan* = the send pans like the track (9.6) |
 | **insert** | a plugin slot on a track, A-J (9.7) |
 | **VCA master** | a fader that offsets the volume of a group's tracks without carrying audio (9.8) |

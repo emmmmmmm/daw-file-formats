@@ -20,7 +20,7 @@ interleaves its own data with its children:
 | | u32 *j*, *j* x u16 | channel counts in use (1; 1 and 6 with an interleaved 5.1 file) |
 
 The track count is at +0x10 + 2*m*. The three lists (format tags, bit depths, channel counts) summarise the
-audio files: they match the `1001` records in 334 of 335 sessions. The exception is `cl_playlist`, whose active
+audio files: they match the `1001` records in every session of the corpus but one, `cl_playlist`, whose active
 playlist is empty: its lists are empty although the alternate playlist still holds a clip. Read the files from
 `1001`, not from here.
 
@@ -84,7 +84,7 @@ N = end of the name:
 | colour | `251a` N+0x33 (also `2015` C+0x0b) | i16 palette index |
 | hidden | `251a` N+0x14, N+0x30 (also `2015` +0x03) | `00` = hidden |
 | active | `251a` N+0x2f (also `.../261b` +0x05, `260e` +0x05) | `01` active |
-| timebase | `2015` C+0x0a (also lane `1052` N+0x04) | 1 samples, 2 ticks |
+| timebase | `2015` C+0x0a (also lane `1052` N+0x04) | 1 samples, 2 ticks (not the parameter-record enum, 2.2) |
 | record arm | `2015` +0x04 | `01` armed |
 | input monitor | `2624/261c` own +0x12 | `01` on |
 | solo safe | `2624/261x/200b/200a` +0x02 | `01` |

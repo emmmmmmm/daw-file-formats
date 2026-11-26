@@ -2,7 +2,8 @@
 
 A session holds more than the production. It names the machine that saved it, the user's account and folder
 layout, and the history of where the session was saved. None of this matters for reading the session. Anyone who
-shares, archives or publishes sessions should know where these values are.
+shares, archives or publishes sessions should know where these values are. This appendix lists what we found;
+we cannot guarantee that it is complete, so a session may hold personal data in places not listed here.
 
 ## E.1 Network hardware address (MAC)
 Pro Tools embeds the **6-byte Ethernet MAC address** of the saving machine in three places:
@@ -46,12 +47,21 @@ Absolute paths contain the Windows user name and the folder layout:
 - **Plugin state** (`1038`) can contain vendor data such as preset names, library names or file paths (Kontakt's
   chunk is opaque and has not been checked).
 - `0003` names the edition (`Pro Tools Studio`), which hints at the licence type.
-- Clip modification stamps (`2629` +0x89) hold milliseconds since Pro Tools was launched; FILETIME stamps in
-  `2106` give the time of recording or import.
+- **UIDs** (2.3) and clip modification stamps (`2629` +0x89) are made the same way: u32 milliseconds since Pro
+  Tools was launched, then a u32 counter shared by all new IDs of that run. At launch the counter starts at the
+  value of a clock that runs at 100 000 per second: between launches on the same day, the start values differ
+  by exactly the elapsed time x 100 000 (*sampled*). The step does not hold overnight, so the clock is probably
+  time since the computer started (*inferred*). Example (`EXAMPLE/ex_minimal`, Appendix F): track
+  `8b 89 00 00 | 94 6e db 8e`, its playlist `... | 95 6e db 8e`, the clip stamps `... | ca 6e db 8e` and
+  `cb ...`. The UIDs are **not machine-bound**: they only date objects relative to each other.
+- The IDs of the I/O setup (`1021`, `2600`, `2602`: buses and paths) come from the machine's stored I/O settings
+  (`Last Used.pio`, E.2), made in the run that created them: here the built-in buses date from the first
+  launch of Pro Tools on this machine. They are the same in every session saved on one machine (*inferred*).
+- FILETIME stamps in `2106` give the time of recording or import.
 
 **Not found** in any session of the corpus: the Windows machine GUID, other network addresses, the computer
-name, e-mail addresses, iLok / PACE or Avid account strings. Several binary IDs have no known source (the
-8-byte UIDs, marker and clip-effects GUIDs, the `0003` UID).
+name, e-mail addresses, iLok / PACE or Avid account strings. Some binary IDs have no known source (marker and
+clip-effects GUIDs, the `0003` UID).
 
 ## E.4 Removing personal data
 To anonymise a session, replace each value **consistently** across the session and its audio files, so that the

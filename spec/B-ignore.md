@@ -15,7 +15,7 @@ Bytes that change between saves without any change in content, or that hold edit
   into every session saved after the first import of `VID_SRC.mp4`, also after a restart of Pro Tools
   (`vd_engine_off`), so it comes from the machine's stored settings, not from the session.
 - Object IDs (2.3), renumbered on every save.
-- Clip modification stamp `2629` +0x89: u32 ms since Pro Tools was launched + u32 counter. Rewritten on every
+- Clip modification stamp `2629` +0x89: u32 ms since Pro Tools was launched + u32 counter, made like a UID (E.3). Rewritten on every
   edit of the clip or its fade, even an undone one.
 - Marker GUIDs (12.1), regenerated on every edit.
 

@@ -17,10 +17,16 @@ keeps a trailing space.
   `00 40 1a d5 e8 00 00 40` = 0x400000e8d51a4000 -> strip 0x40 -> 0xe8d51a4000 - ZERO_TICKS = 7680000 = bar 3
   in 4/4. The tempo, meter and key maps store ticks without the flag.
 - Converting ticks to samples requires the tempo map (4.1).
+- **Two timebase enums.** Whether something runs on samples or ticks is stored with two different encodings:
+  parameter records use `00` samples, `01` ticks (2.5, 10.3); track settings (`2015`, 8.4) and lanes (`1052`,
+  7.1) use `01` samples, `02` ticks. Map the byte by the block it comes from.
 
 ## 2.3 References
 - **UID reference** (`ref`): `2a 00 00 00` + 8-byte ID. Tracks, playlists, audio files, buses and folders
   have one. The audio file record `1001` uses a short form, `2a` + 8-byte ID (5.1). UIDs survive saves and edits of other objects. Use them to link objects.
+  A UID is u32 milliseconds since Pro Tools was launched + a u32 counter (E.3); the value itself means nothing to a
+  reader. Any 8 bytes that are unique in the session should do for a new UID (*inferred*: Pro Tools opened a
+  session whose track and playlist UIDs were made up).
 - **List positions:** many links are a 0-based index into a list: placement -> clip (`262a`), -> fade (`2630`),
   clip -> audio file (`1004`), clip -> clip gain (`2637`), group member -> track. Some index **visible track
   order** rather than a UID (group members 9.8, track markers 12.3); map them through the track list.
@@ -43,7 +49,7 @@ Block `260a` (2-byte values) or `260b` (4-byte values, plugin parameters):
 | offset | type | field |
 |---|---|---|
 | +0x06 | u32 | inner length = `0x14 + (4 + w) * n` |
-| +0x0a | u8 | timebase: `00` samples, `01` ticks |
+| +0x0a | u8 | timebase: `00` samples, `01` ticks (not the track enum, 2.2) |
 | +0x0c | u32 | `1 + n` |
 | +0x10 | u16 | value width *w*: 2 (`260a`) or 4 (`260b`) |
 | +0x12 | u16 | *n* = number of breakpoints |

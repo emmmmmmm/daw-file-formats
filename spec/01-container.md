@@ -98,7 +98,7 @@ describes files whose version is `2026.4.1` on `Windows`.
 | | u8 | | `00` |
 | | ref | UID, the same in every sample (`5a c5 40 cd 00 80 31 f5`) | |
 
-P = end of the product string. The block is 124 bytes in every sample, and all 322 sessions of the corpus hold
+P = end of the product string. The block is 124 bytes in every sample, and every session of the corpus holds
 the same values apart from the varying u32 (*sampled*: one version, one platform). The edition string depends
 on the licence (Studio here) and does not change the format (*inferred*).
 

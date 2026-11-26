@@ -38,7 +38,8 @@ The placement position (+0x09) is in **video frames**, with the top byte `0x10` 
 | +0x4d | 64 bytes | not session data (Appendix B) |
 
 A new session has `1d` and no size. Pro Tools fills in 1920 x 1080 at 29.97 when the session is saved after an
-edit (47 of the 49 sessions derived from `base`; the plain re-save `base_resave` keeps `1d`). Importing a video sets the video's format (`vd_track_b`: 720p60, *sampled*). One
+edit (every session derived from `base`, except the plain re-save `base_resave`, which keeps `1d`, and
+`vd_track_b`). Importing a video sets the video's format (`vd_track_b`: 720p60, *sampled*). One
 older session kept 1080p 29.97 although its video was 60 fps, so the rule is not clear (Appendix D). 
 
 ## Test vectors

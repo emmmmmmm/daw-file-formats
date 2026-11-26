@@ -31,7 +31,7 @@ from `1029`:
 | +0x47 | u8 | stereo pan knobs linked (`01`) |
 | +0x50 | u8 | send: follow main pan (`01`) |
 | +0x105 | u8 | surround panner front/rear linked (`01`, default) |
-| +0x107 | u8 | height mode: `00` overrides height automation (default), `01` doesn't |
+| +0x107 | u8 | **height automation override**: `00` the height mode (9.4, p11) overrides height automation (default; the mode button is blue), `01` it doesn't and height automation applies (the button is yellow: click the selected mode again) |
 
 The current values (for reference, don't use): +0x03 i32 volume (incl. trim and VCA offset), +0x07 mute, +0x0b
 LFE, +0x0f..+0x27 panner 1 p0..p6 (i32), +0x2b.. panner 2 p0..p6, copies 0x56 later; +0x9d, +0xa5 ... +0xc5 p8..p13
@@ -75,7 +75,7 @@ the output format (9.5). Pan depth is a session setting (3.3).
 | 8 | height | % | 0 |
 | 9 | size | % | 0 |
 | 10 | height enabled | 0 / 1 | 1 |
-| 11 | height mode | 0 Freeform, 1 Wedge, 2 Sphere, 3 Ceiling | 0 |
+| 11 | height mode (whether it overrides height automation: 9.2) | 0 Freeform, 1 Wedge, 2 Sphere, 3 Ceiling | 0 |
 | 12 | zones | 0 All, 1 Front and Side; 2 Front and Rear, 3 Front-Center and Rear, 4 Front, 5 Rear (2-5 *inferred*) | 0 |
 | 13 | speaker snap | 0 / 1 (automation only) | 0 |
 
@@ -110,7 +110,9 @@ Atmos and others are not sampled.
   level, else volatile), `ref` bus ID, [`ref` parent ID for sub-paths].
 - **Path list `1022/1021`**: all hardware and bus paths, same start as `2602`, the list stored twice. The
   hardware mapping inside it is not decoded.
-- Bus IDs: built-in buses `1a 3c 01 00` + u32 (0x42bbf5 + original index), user buses random-looking. They link
+- Bus IDs are UIDs (2.3) from the run that created the bus: built-in buses date from the machine's first I/O
+  setup (in the corpus all `1a 3c 01 00` + u32 0x42bbf5 + original index; another machine will differ, E.3),
+  user buses from when they were added. They link
   `260e` -> `2602` -> `1021`. Renaming a bus updates the name in every `260e` that uses it, the ID stays.
 
 **I/O setup (partly decoded; not needed for reading).** In Pro Tools 2026 the main outputs (`Speakers 1-2`, `5.1`)
