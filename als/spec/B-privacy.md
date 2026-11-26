@@ -1,9 +1,9 @@
-# Appendix E - Privacy considerations
+# Appendix B - Privacy considerations
 
 A Live Set is readable text, so anything identifying is easy to find, and easy to overlook when sharing a set.
 Found by scanning every `Path`, name and text value of the corpus.
 
-## E.1 Identifying data in a set
+## B.1 Identifying data in a set
 
 | where | what | example (anonymised) |
 |---|---|---|
@@ -19,23 +19,19 @@ Not found in the corpus: machine names, licence or account data, network address
 file name or time (1.1). The two VST3 state blobs analysed (10.5) contain no user or licence data; other
 vendors' blobs are unknown and may.
 
-## E.2 Scrubbing
+## B.2 Scrubbing
 
 A set can be anonymised by plain text edits:
 
 1. Rewrite every `Path` value: replace the user folder (and other identifying folder names) by a neutral one.
-   Live tries `RelativePath` first (6.5), so project samples still resolve.
+   Live tries `RelativePath` first (6.2), so project samples still resolve.
 2. Optionally replace the `Path` and `RelativePath` of factory-preset `LastPresetRef`s: they are not used for
    playback.
 3. Rename timestamped files (`Samples/Recorded`, `Samples/Processed/Freeze`) and update `RelativePath` / `Path`
    accordingly.
 4. Clear `Annotation`s and user names if needed.
-5. Re-gzip. A hand-edited set loads in Live (1.1); *not yet tested* for a scrubbed set with renamed files.
+5. Re-gzip. A hand-edited set loads in Live (1.1); *not tested* for a scrubbed set with renamed files
+   (Appendix C.4).
 
 Third-party plugin blobs (10.5) should be zeroed or dropped if their content is unknown, as for the `.ptx`
 samples.
-
-## E.3 Open
-
-- A scrub tool and a load test of scrubbed sets with renamed sample files.
-- macOS sets (paths, other fields).

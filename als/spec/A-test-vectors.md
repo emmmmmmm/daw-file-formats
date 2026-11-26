@@ -1,4 +1,4 @@
-# Appendix C - Test vectors
+# Appendix A - Test vectors
 
 Every set of the corpus with its parent and the one change between them. `how`: **script** = made by a
 Remote Script snippet through the Live API, **manual** = made by hand from written steps, **probe** = a
@@ -6,7 +6,8 @@ hand-written set played into a virtual MIDI port and recorded (9.4). A note "not
 left the file identical; "not possible" means Live refused the change.
 
 All sets descend from `base` (one audio track, no returns, 8 scenes, 120 BPM, 4/4), made from Live 11.3.43's
-default template. The source of this table is `cases.csv` in the lab; the files are not published yet (D).
+default template. The source of this table is `cases.csv` in the lab; the files are not published yet
+(Appendix B, C.4).
 
 ## Chapter 1
 
@@ -63,8 +64,8 @@ default template. The source of this table is `cases.csv` in the lab; the files 
 
 | set | parent | how | change |
 |---|---|---|---|
-| md_clip | tr_midi | script | 1-bar session clip in slot 1: C4 0/1 vel 100; E4 1/0.5 vel 64, prob 0.5, vel dev 10, release 30 |
-| md_note_mute | md_clip | script | mute the E4 note |
+| md_clip | tr_midi | script | 1-bar session clip in slot 1: C3 (60) 0/1 vel 100; E3 (64) 1/0.5 vel 64, prob 0.5, vel dev 10, release 30 |
+| md_note_mute | md_clip | script | mute the E3 (64) note |
 | md_clip_loop | md_clip | script | clip loop 0.5..3 |
 | md_clip_markers | md_clip | script | loop off, start marker 1, end marker 3 |
 | md_clip_launch | md_clip | script | launch mode Gate, quantisation 8, legato, velocity amount 0.5 |
@@ -107,9 +108,9 @@ default template. The source of this table is `cases.csv` in the lab; the files 
 | wp_markers | sa_clip | manual | two added warp markers, one moved (stretch between them) |
 | wp_seg_bpm | sa_clip | manual | segment BPM 90 -> 100 |
 | wp_hiq_fade | sa_clip | manual | HiQ off, clip Fade off |
-| mp_pitch | md_clip | manual | MPE: per-note pitch bend ramp on C4 |
-| mp_slide | md_clip | manual | MPE: per-note slide ramp on C4 |
-| mp_press | md_clip | manual | MPE: per-note pressure ramp on E4 |
+| mp_pitch | md_clip | manual | MPE: per-note pitch bend ramp on C3 (60) |
+| mp_slide | md_clip | manual | MPE: per-note slide ramp on C3 (60) |
+| mp_press | md_clip | manual | MPE: per-note pressure ramp on E3 (64) |
 
 ## Chapter 7
 
@@ -145,7 +146,7 @@ default template. The source of this table is `cases.csv` in the lab; the files 
 | sc_dup | base | script | duplicate scene 1 |
 | md_arr | md_clip | script | copy the clip to the arrangement at beat 8 |
 | md_dup_slot | md_clip | script | duplicate clip slot 1 into slot 2 |
-| op_arr | dv_operator | script | Operator track: 1-bar arrangement clip at 0 (C3, G3, C4), session clip removed, disarmed; parent of the fz_ chain |
+| op_arr | dv_operator | script | Operator track: 1-bar arrangement clip at 0 (C2, G2, C3 = 48, 55, 60), session clip removed, disarmed; parent of the fz_ chain |
 | fz_freeze | op_arr | script | freeze the Operator track (Edit > Freeze Track via menu message) |
 | fz_flatten | fz_freeze | script | flatten the frozen track -> audio track with the rendered clip |
 | tl_lane | fz_flatten | script | take lane on the flattened track (Create > Insert Take Lane) |
@@ -222,5 +223,5 @@ default template. The source of this table is `cases.csv` in the lab; the files 
 
 | set | parent | how | change |
 |---|---|---|---|
-| so_cue | base | script | locator at beat 8 (CuePoint.name is read-only in the Live 11 API) |
+| so_cue | base | script | locator at beat 8 (CuePoint.name is read-only in the Live 11 API). **Stored at beat 0**: within one script call the playhead had not moved yet; see so_cue2 |
 | so_cue2 | base | script | two locators at 8 and 16.5 (default names, order/IDs); steps: the playhead moves only between calls, set_or_delete_cue toggles |

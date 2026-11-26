@@ -1,294 +1,542 @@
 # 6 Clips
 
-A **clip** is a piece of music on a track: MIDI notes (`MidiClip`) or a section of an audio file (`AudioClip`).
-The same clip element appears in four places: a session clip slot, the arrangement, a take lane and the freeze
-sequencer. *Where* a clip sits is chapter 8; this chapter covers what a clip contains and how to work out what
-it plays.
+A clip is either a `MidiClip` (notes) or an `AudioClip` (a section of an audio file). The same element is
+used everywhere a clip can sit:
 
-Paths in this chapter are relative to the clip element (`<Clip>` = `AudioClip` or `MidiClip`).
-
-**Questions this chapter answers**
-
-| question | section |
+| where | path inside the track |
 |---|---|
-| where does an arrangement clip start and end? | 6.2 |
-| which part of its content plays at a given moment? (loop, start marker) | 6.3 |
-| which second of the audio file is that? (warp markers) | 6.4 |
-| which file is it, and where is it on disk? | 6.5 |
-| gain, pitch, warp mode, fades, reverse | 6.6 |
-| notes, note expressions (MPE), bank / program | 6.7 |
-| clip envelopes | 6.8 |
-| which recording pass (take) did it come from? | 6.9 |
-| name, colour, mute, launch settings, groove | 6.10 |
-| what can be ignored | 6.11 |
+| Session slot | `DeviceChain/MainSequencer/ClipSlotList/ClipSlot/ClipSlot/Value/` |
+| Arrangement, MIDI track | `DeviceChain/MainSequencer/ClipTimeable/ArrangerAutomation/Events/` |
+| Arrangement, audio track | `DeviceChain/MainSequencer/Sample/ArrangerAutomation/Events/` |
+| take lane | `TakeLanes/TakeLanes/TakeLane/ClipAutomation/Events/` |
+| frozen track (rendered audio) | `DeviceChain/FreezeSequencer/...` (same shape as `MainSequencer`) |
 
-## 6.1 Time frames
+**Words used in the comments.** *beat* = quarter note, whatever the time signature. *song beats* = beats from
+the start of the Arrangement. *ignore* = carries no music: skip it when reading, copy it from a template when
+writing. Status notes: *inferred* = a guess that fits the data; *not tested* = no test set changed it;
+*sampled* = seen in only one test set. Everything still open is collected in
+[Appendix C](C-open.md).
 
-Three time frames meet in a clip. Words marked * are this document's own.
+## 6.1 A MIDI clip
 
-| frame | unit | used by |
-|---|---|---|
-| **song beats** * | quarter notes from the arrangement start | `Time`, `CurrentStart`, `CurrentEnd` (arrangement clips) |
-| **clip time** * | **beats** when `IsWarped` is true, **seconds** of the file when false | `Loop/*`, note times, envelope events, warp markers (`BeatTime`) |
-| **file seconds** * | seconds from the start of the audio file | warp markers (`SecTime`) |
+From `md_clip_loop.als`: a Session clip with two notes and a loop.
 
-For a warped clip, one song beat is one clip beat: the clip follows the song tempo. Converting song beats to
-wall-clock seconds needs the tempo map (chapter 4); nothing in this chapter does that, except the unwarped
-case in 6.3.
+```xml
+<MidiClip Id="0" Time="0">
+  <!--
+    CLIP TIME. Inside a clip, all times (loop, notes, envelopes) are "clip time", counted from the
+    start of the clip's content:
+      - in beats when the clip is warped (IsWarped true, further down). Every MIDI clip is warped.
+      - in seconds of the audio file when an audio clip is not warped.
+    A warped clip follows the song tempo: one song beat = one clip beat.
 
-## 6.2 Position on the timeline
+    Id    position in the parent list, NOT an identity: moving, reversing or splitting a clip
+          re-creates it with another Id. Keep clips in document order; ignore the Id.
+    Time  song beats. Always equal to CurrentStart; read CurrentStart instead.
+  -->
+  <LomId Value="0" />                   <!-- ignore (API bookkeeping) -->
+  <LomIdView Value="0" />               <!-- ignore -->
 
-| field | meaning | evidence |
-|---|---|---|
-| `CurrentStart` | arrangement clip: start, in song beats | md_arr, sa_arr, au_split, tl_comp |
-| `CurrentEnd` | arrangement clip: end, in song beats. Length on the timeline = `CurrentEnd` - `CurrentStart` | same |
-| `Time` attribute | equals `CurrentStart` in every arrangement clip seen (20 clips). Read `CurrentStart` | same |
+  <!--
+    POSITION in the Arrangement, in song beats. The clip covers CurrentStart <= x < CurrentEnd.
+    This is a Session clip: Session clips have no position. CurrentStart is 0 and CurrentEnd
+    equals LoopEnd; ignore both. (Arrangement example: the audio clip in 6.2, 4 .. 12.)
+    Clips on one track never overlap; an edit that would overlap them cuts the clip underneath.
+  -->
+  <CurrentStart Value="0" />
+  <CurrentEnd Value="3" />
 
-**Session clips** (in a clip slot) have no position: `Time` and `CurrentStart` are 0 and `CurrentEnd` equals
-`Loop/LoopEnd` (md_clip_loop, md_loop_start1, wp_double). Ignore all three there.
+  <Loop>
+    <!--
+      WHICH PART PLAYS. All values in clip time (here: beats).
+      There is no start-marker field: start marker = LoopStart + StartRelative.
 
-Clips of one track do not overlap: an edit that would overlap them shortens or splits the clip underneath
-(au_split, tl_comp).
+      LoopOn true (this clip):
+        plays from the start marker to LoopEnd, then LoopStart -> LoopEnd over and over.
+        Here: start marker = 0.5 + (-0.5) = 0, so it plays 0 -> 3, then 0.5 -> 3, 0.5 -> 3, ...
 
-## 6.3 Which content plays: loop and markers
+          clip beats  0    0.5                 3
+                      |....|===================|      ==== loop brace
+                      ^ start marker
 
-All `Loop/*` values are in **clip time** (6.1).
+      LoopOn false:
+        LoopStart = start marker, LoopEnd = end marker, StartRelative 0. Plays once (example: 6.3).
 
-| field | loop on (`Loop/LoopOn` true) | loop off |
-|---|---|---|
-| `LoopStart` | loop start | **start marker** |
-| `LoopEnd` | loop end | **end marker** |
-| `StartRelative` | start marker - loop start (there is no start-marker field) | 0 in every case seen |
-| `OutMarker` | end marker | *not used*: stale values (20 on freeze clips) |
-| `HiddenLoopStart/End` | see 6.12 | see 6.12 |
+      Clip time t at song beat x, for an arrangement clip:
+        u = x - CurrentStart                       beats since the clip started
+        loop off:  t = LoopStart + u
+        loop on:   S = LoopStart + StartRelative   the start marker
+                   L = LoopEnd - LoopStart         loop length
+                   t = S + u                                if S + u < LoopEnd
+                   t = LoopStart + (S + u - LoopStart) mod L   otherwise
+        A Session clip plays the same way, with u counted from the moment it was launched.
+        The "mod" line is inferred: no arrangement clip in the corpus loops more than once.
+    -->
+    <LoopStart Value="0.5" />           <!-- clip beats: loop start -->
+    <LoopEnd Value="3" />               <!-- clip beats: loop end -->
+    <StartRelative Value="-0.5" />      <!-- beats: start marker minus LoopStart -->
+    <LoopOn Value="true" />
+    <OutMarker Value="4" />             <!-- clip beats: end marker. No effect while the loop is on;
+                                             a stale value when it is off (20 seen). Ignore. -->
+    <HiddenLoopStart Value="0" />       <!-- not needed for playback; meaning open -->
+    <HiddenLoopEnd Value="4" />
+  </Loop>
 
-Evidence: md_clip_loop (loop 0.5..3, start marker 0 -> `StartRelative` -0.5, `OutMarker` 4), md_start_marker
-(start marker 2 -> `StartRelative` 2), md_loop_start1; loop off: au_split, tl_comp (the right-hand pieces of a
-split start at `LoopStart` 2 / 1 / 3), the freeze tail clip (4..4.5495).
+  <Name Value="Clip A" />               <!-- text shown on the clip -->
+  <Annotation Value="" />               <!-- the clip's info text -->
+  <Color Value="16" />                  <!-- index into Live's 70-colour palette (0..69). The RGB values
+                                             are not stored in the set and not decoded yet. -->
 
-### Recipe: clip time at a song beat
+  <!-- LAUNCHING: only matters when the clip is launched in the Session. -->
+  <LaunchMode Value="0" />              <!-- 0 Trigger, 1 Gate, 2 Toggle, 3 Repeat
+                                             (1 confirmed; the others inferred from the API's order) -->
+  <LaunchQuantisation Value="0" />      <!-- 0 = use the song's global quantisation. Other values are the
+                                             API's enum (8 seen); mapping to note values not decoded -->
 
-For an arrangement clip and a song beat `x` with `CurrentStart <= x < CurrentEnd`:
+  <TimeSignature>                       <!-- the clip's own signature (for its editor grid) -->
+    <TimeSignatures>
+      <RemoteableTimeSignature Id="0">
+        <Numerator Value="4" />         <!-- plain numbers: 4/4. (The song's signature is encoded
+                                             differently, see chapter 4.) -->
+        <Denominator Value="4" />
+        <Time Value="0" />              <!-- clip beats where it applies; only 0 seen -->
+      </RemoteableTimeSignature>
+    </TimeSignatures>
+  </TimeSignature>
 
+  <Envelopes>
+    <Envelopes />                       <!-- clip envelopes; none here. Example with one: 6.3 -->
+  </Envelopes>
+
+  <ScrollerTimePreserver>...</ScrollerTimePreserver>   <!-- ignore: editor scroll position -->
+  <TimeSelection>...</TimeSelection>                   <!-- ignore: editor selection -->
+
+  <Legato Value="false" />              <!-- launch: true = take over the play position of the clip
+                                             that was playing before -->
+  <Ram Value="false" />                 <!-- audio clips only (load file into RAM); ignore on MIDI -->
+  <GrooveSettings>
+    <GrooveId Value="-1" />             <!-- groove applied to the clip: an Id in the song's groove
+                                             pool (LiveSet/GroovePool/Grooves); -1 = none -->
+  </GrooveSettings>
+  <Disabled Value="false" />            <!-- true = clip MUTED (deactivated). Note the sense: the
+                                             mixer's mute flag "Speaker" is true = NOT muted. -->
+  <VelocityAmount Value="0" />          <!-- launch: 0..1, how much the launching note's velocity
+                                             changes the clip's volume. 0 = not at all -->
+
+  <FollowAction>                        <!-- follow actions: not tested. Names match Live's UI:
+                                             what to do after the clip played FollowTime beats -->
+    <FollowTime Value="4" />            <!-- beats (inferred: 4 = 1 bar, Live's default) -->
+    <IsLinked Value="true" />
+    <LoopIterations Value="1" />
+    <FollowActionA Value="4" />
+    <FollowActionB Value="0" />
+    <FollowChanceA Value="100" />       <!-- percent -->
+    <FollowChanceB Value="0" />
+    <JumpIndexA Value="1" />
+    <JumpIndexB Value="1" />
+    <FollowActionEnabled Value="false" />
+  </FollowAction>
+
+  <Grid>...</Grid>                      <!-- ignore: editor grid -->
+  <FreezeStart Value="0" />             <!-- ignore: freeze bookkeeping, 0 outside frozen tracks -->
+  <FreezeEnd Value="0" />
+  <IsWarped Value="true" />             <!-- sets the clip-time unit (top of this block). Always true
+                                             for MIDI clips -->
+  <TakeId Value="0" />                  <!-- the recording pass the clip came from; links arrangement
+                                             clips to take-lane clips with the same value (chapter 8).
+                                             <= 0 means "no take", unless a take-lane clip has the same
+                                             value. Never-recorded clips have 0 or 1, no clear rule.
+                                             Write -1 for new clips. -->
+
+  <Notes>
+    <!--
+      NOTES are grouped by pitch: one KeyTrack per key. The key (MidiKey) comes AFTER the notes it
+      applies to. KeyTrack Ids are list positions, renumbered by note edits (ignore). To list all
+      notes: for every KeyTrack, take its MidiKey and pair it with each MidiNoteEvent inside.
+    -->
+    <KeyTracks>
+      <KeyTrack Id="0">
+        <Notes>
+          <MidiNoteEvent Time="0" Duration="1" Velocity="100" VelocityDeviation="0"
+                         OffVelocity="64" Probability="1" IsEnabled="true" NoteId="1" />
+          <!--
+            Time               clip beats: note start. Same frame as Loop, so notes stay where they
+                               are when the loop moves.
+            Duration           beats
+            Velocity           1..127
+            VelocityDeviation  random velocity spread, +- this amount (Live 11). 0 = none
+            OffVelocity        release velocity 0..127; 64 = default
+            Probability        0..1: chance that the note plays each time. 1 = always
+            IsEnabled          false = note muted
+            NoteId             the note's identity within this clip (note expressions refer to it).
+                               New notes take NoteIdGenerator/NextId (below).
+          -->
+        </Notes>
+        <MidiKey Value="60" />          <!-- MIDI note number of the notes above: 60 = C3 -->
+      </KeyTrack>
+      <KeyTrack Id="1">
+        <Notes>
+          <MidiNoteEvent Time="1" Duration="0.5" Velocity="64" VelocityDeviation="10"
+                         OffVelocity="30" Probability="0.5" IsEnabled="true" NoteId="2" />
+          <!-- E3 at beat 1 for half a beat, velocity 64 +- 10, released at 30, plays half the time -->
+        </Notes>
+        <MidiKey Value="64" />          <!-- E3 -->
+      </KeyTrack>
+    </KeyTracks>
+    <PerNoteEventStore>
+      <EventLists />                    <!-- note expressions (MPE); none here. Example: 6.3 -->
+    </PerNoteEventStore>
+    <NoteIdGenerator>
+      <NextId Value="3" />              <!-- next free NoteId; only matters when writing -->
+    </NoteIdGenerator>
+  </Notes>
+
+  <!--
+    BANK / PROGRAM, sent when the clip launches: CC 0 (coarse), CC 32 (fine), then program change.
+    -1 = not sent; otherwise the raw 0-based value (program 1 in Live's UI = 0 here).
+  -->
+  <BankSelectCoarse Value="-1" />
+  <BankSelectFine Value="-1" />
+  <ProgramChange Value="-1" />
+
+  <NoteEditorFoldInZoom Value="-1" />   <!-- ignore: the six NoteEditorFold* are editor view state -->
+  ...
+  <ScaleInformation>                    <!-- not tested; same encoding as the song's scale: -->
+    <RootNote Value="0" />              <!-- 0 = C .. 11 = B -->
+    <Name Value="Major" />              <!-- scale name as text -->
+  </ScaleInformation>
+  <IsInKey Value="false" />             <!-- not tested (editor: fold to scale) -->
+  <NoteSpellingPreference Value="3" />  <!-- ignore: how note names are displayed -->
+  <PreferFlatRootNote Value="false" />  <!-- ignore: display -->
+  <ExpressionGrid>...</ExpressionGrid>  <!-- ignore: editor grid -->
+</MidiClip>
 ```
-u = x - CurrentStart                     # beats since the clip started
 
-loop off:  t = LoopStart + u             # plays start marker .. end marker once
-loop on:   S = LoopStart + StartRelative # start marker
-           L = LoopEnd - LoopStart
-           if S + u < LoopEnd:  t = S + u
-           else:                t = LoopStart + (S + u - LoopStart) mod L
+## 6.2 An audio clip
+
+From `sa_arr.als`: the Core Library loop `80s Beat 90 bpm.wav` in the Arrangement at beat 4, song tempo 90.
+The first part is the same as in a MIDI clip (6.1), so only what differs is annotated.
+
+```xml
+<AudioClip Id="0" Time="4">
+  <CurrentStart Value="4" />            <!-- song beats: starts at beat 4 (bar 2 in 4/4) -->
+  <CurrentEnd Value="12" />             <!-- song beats: ends at beat 12, so 8 beats long -->
+  <Loop>
+    <LoopStart Value="0" />             <!-- clip beats. Loop on, 0 .. 8, start marker 0 + 0 = 0: -->
+    <LoopEnd Value="8" />               <!-- plays clip beats 0 -> 8 once in its 8 beats -->
+    <StartRelative Value="0" />
+    <LoopOn Value="true" />
+    <OutMarker Value="8" />
+    <HiddenLoopStart Value="0" />
+    <HiddenLoopEnd Value="8" />
+  </Loop>
+  <Name Value="80s Beat 90 bpm" />
+  ...                                   <!-- Annotation .. FreezeEnd: as in 6.1 -->
+  <IsWarped Value="true" />             <!-- warped: clip time in beats. false: clip time is seconds of
+                                             the file (example "Unwarped" in 6.3) -->
+  <TakeId Value="0" />
+
+  <SampleRef>
+    <!--
+      THE FILE. Every clip has its own full SampleRef, even when two clips use the same file.
+      To find the file:
+        1. by RelativePathType:
+             3  RelativePath is relative to the project folder (the folder holding the .als),
+                e.g. "Samples/Recorded/1-Audio 0001 [2026-11-23 092135].wav"
+             1  relative to the project folder too, but pointing outside it,
+                e.g. "../../../../../Documents/OpenPT_ext/ext.wav" (sampled)
+             5  relative to the root of the Live Pack in LivePackName. The Core Library is at
+                <Live install>/Resources/Core Library   (this clip)
+           Other values have not been seen.
+        2. if that fails (moved project, other computer), try Path.
+        3. check: OriginalFileSize = file size; DefaultDuration and DefaultSampleRate = the file header.
+    -->
+    <FileRef>
+      <RelativePathType Value="5" />
+      <RelativePath Value="Samples/Loops/Drums/Full/80s Beat 90 bpm.wav" />   <!-- "/" separators -->
+      <Path Value="C:/ProgramData/Ableton/Live 11 Suite/Resources/Core Library/Samples/Loops/Drums/Full/80s Beat 90 bpm.wav" />
+                                        <!-- absolute path on the computer that saved the set. Often
+                                             contains the user name: scrub it before sharing (App. B) -->
+      <Type Value="1" />                <!-- 1 in every set; meaning unknown -->
+      <LivePackName Value="Core Library" />
+      <LivePackId Value="www.ableton.com/0" />
+      <OriginalFileSize Value="1435766" />    <!-- bytes -->
+      <OriginalCrc Value="15814" />           <!-- a 16-bit checksum; algorithm unknown -->
+    </FileRef>
+    <LastModDate Value="1705681930" />        <!-- file modification time, Unix seconds -->
+    <SourceContext>...</SourceContext>        <!-- ignore: the browser entry the file came from.
+                                                   Its inner FileRef Id changes on every save -->
+    <SampleUsageHint Value="0" />             <!-- ignore (not tested) -->
+    <DefaultDuration Value="235200" />        <!-- file length in samples (= 5.333 s = 8 beats at 90) -->
+    <DefaultSampleRate Value="44100" />       <!-- file sample rate, Hz -->
+  </SampleRef>
+
+  <Onsets>...</Onsets>                  <!-- ignore: user-edited transients; affect Beats mode only -->
+
+  <!--
+    WARPING. Each mode keeps its own settings when the mode changes; read only the ones for the
+    current WarpMode. All are stored as shown in Live's UI.
+  -->
+  <WarpMode Value="0" />                <!-- 0 Beats, 1 Tones, 2 Texture, 3 Re-Pitch, 4 Complex,
+                                             6 Complex Pro (5 is not used) -->
+  <GranularityTones Value="30" />       <!-- Tones: grain size -->
+  <GranularityTexture Value="65" />     <!-- Texture: grain size -->
+  <FluctuationTexture Value="25" />     <!-- Texture: flux -->
+  <TransientResolution Value="6" />     <!-- Beats "Preserve": 3 = 1/8, 6 = Transients. Inferred:
+                                             0 1 Bar, 1 1/2, 2 1/4, 4 1/16, 5 1/32 -->
+  <TransientLoopMode Value="2" />       <!-- Beats loop mode: 0 Off; 1 and 2 are the two loop modes
+                                             (not told apart yet) -->
+  <TransientEnvelope Value="100" />     <!-- Beats: envelope, 0..100 -->
+  <ComplexProFormants Value="100" />    <!-- Complex Pro: formants, 0..100 -->
+  <ComplexProEnvelope Value="128" />    <!-- Complex Pro: envelope -->
+  <Sync Value="true" />                 <!-- not tested -->
+  <HiQ Value="true" />                  <!-- high-quality interpolation -->
+  <Fade Value="true" />                 <!-- short click-free fades at the clip edges are on -->
+
+  <Fades>                               <!-- Arrangement clips. Crossfade example: 6.3 -->
+    <FadeInLength Value="0" />          <!-- beats; 0 = no fade (warped clips; unit for unwarped clips
+                                             not tested) -->
+    <FadeOutLength Value="0" />         <!-- beats -->
+    <ClipFadesAreInitialized Value="true" />  <!-- ignore -->
+    <CrossfadeInState Value="0" />      <!-- 1 = this clip is the right-hand side of a crossfade -->
+    <FadeInCurveSkew Value="0" />       <!-- curve shape; not decoded (one sample: skew 0.0477, -->
+    <FadeInCurveSlope Value="0" />      <!-- slope -0.9). 0 / 0 = Live's default curve -->
+    <FadeOutCurveSkew Value="0" />
+    <FadeOutCurveSlope Value="0" />
+    <IsDefaultFadeIn Value="true" />    <!-- the edge has Live's short default fade (a split sets this
+                                             on the new edges). Off when Fade is false -->
+    <IsDefaultFadeOut Value="true" />
+  </Fades>
+
+  <PitchCoarse Value="0" />             <!-- transpose, semitones -->
+  <PitchFine Value="0" />               <!-- detune, cents -->
+  <SampleVolume Value="1" />            <!-- clip gain, LINEAR amplitude: 1 = 0 dB.
+                                             dB = 20 * log10(value); 1.58489585 = +4 dB -->
+
+  <WarpMarkers>
+    <!--
+      WARP MARKERS map clip beats (BeatTime) to seconds in the file (SecTime). Between two markers
+      the mapping is a straight line. Use them in document order (= sorted by BeatTime); the Ids
+      are creation order, not position.
+
+      The LAST PAIR is special: Live always keeps a marker a tiny step (1/32 or 1/64 beat) after the
+      last real one, only to store the tempo of the final segment. Here: 0.015625 beats in
+      0.0104167 s = 1.5 beats per second = 90 BPM, the loop's own tempo.
+
+      File position of clip beat t:
+        between markers (s1, b1) and (s2, b2):  sec = s1 + (t - b1) * (s2 - s1) / (b2 - b1)
+        after the last marker:   continue with the slope of the last pair
+        before the first marker: continue with the slope of the first pair
+        sample index = sec * DefaultSampleRate
+
+      Example: clip beat 2 is after the last marker. Slope 0.0104167 / 0.015625 = 0.6667 s per
+      beat, so 2 beats = 1.3333 s = sample 58800 of 235200.
+    -->
+    <WarpMarker Id="2" SecTime="0" BeatTime="0" />
+    <WarpMarker Id="3" SecTime="0.0104166666666666661" BeatTime="0.015625" />
+  </WarpMarkers>
+  <SavedWarpMarkersForStretched />      <!-- markers kept while warp is off, to restore them later.
+                                             Not used for playback -->
+  <MarkersGenerated Value="false" />    <!-- ignore -->
+  <IsSongTempoMaster Value="false" />   <!-- not tested -->
+</AudioClip>
 ```
 
-- With the loop off, `LoopEnd - LoopStart` equals the timeline length (confirmed on all split and comp pieces).
-- With the loop on, the start marker may lie before the loop (md_clip_loop: plays 0..3, then 0.5..3 again).
-  *Inferred*: the wrap-around follows Live's documented loop behaviour, but every looped arrangement clip in the
-  corpus is exactly one loop long, so the `mod` branch is not observed yet.
-- **Unwarped clips** (`IsWarped` false): clip time is file seconds, so `u` must be seconds too:
-  `u = seconds(x) - seconds(CurrentStart)` via the tempo map. au_warp_off: the loop values switched from beats to
-  seconds (`LoopEnd` 4 -> 2) while the clip kept 0..4 song beats at 120 BPM (= 2 s). *Sampled*; with tempo
-  changes inside the clip: not tested.
+## 6.3 More examples
 
-A session clip plays the same way from the moment it is launched, with `u` counted from the launch.
+Each shows only the part that differs from 6.1 / 6.2.
 
-## 6.4 Clip beats -> file seconds: warp markers
+### Loop off
 
-Audio clips only. `WarpMarkers/WarpMarker Id SecTime BeatTime` maps clip beats (`BeatTime`) to file seconds
-(`SecTime`).
+From `au_split.als`: an audio clip split twice. The track holds three pieces, in document order:
 
-### Recipe
+```xml
+<AudioClip Id="0" Time="0">   <CurrentStart Value="0" />  <CurrentEnd Value="2" />  ...
+<AudioClip Id="2" Time="2">   <CurrentStart Value="2" />  <CurrentEnd Value="4" />  ...
+<AudioClip Id="1" Time="4">   <CurrentStart Value="4" />  <CurrentEnd Value="4.5495416042291046" />  ...
+<!-- Ids 0, 2, 1: the split gave the middle piece the next free Id. Use document order. -->
+```
 
-1. Sort the markers by `BeatTime` (they are stored in order; `Id`s are not positions and churn on edits).
-2. For a clip beat `t` between two markers, interpolate linearly:
-   `sec = s1 + (t - b1) * (s2 - s1) / (b2 - b1)`.
-3. After the last marker, extend with the slope of the **last pair**; before the first, with the slope of the
-   **first pair**.
-4. Sample index = `sec * SampleRef/DefaultSampleRate` (the file's own rate; `DefaultDuration` = its length in
-   samples).
+The middle piece:
 
-The extra marker: Live always keeps one marker **1/32 beat after the last real one**, only to store the tempo of
-the last segment (Seg. BPM). That pair's slope is the clip's own tempo: `0.015625 beats / 0.0104167 s = 1.5
-beats/s = 90 BPM` (sa_clip). Evidence: wp_seg_bpm (100 BPM), wp_double (`*2` -> 180), wp_half (`:2` -> 45),
-wp_markers (two user markers; the tempo marker moved to last + 1/32).
+```xml
+<Loop>
+  <LoopStart Value="2" />               <!-- loop off: the start marker, clip beat 2 -->
+  <LoopEnd Value="4" />                 <!-- loop off: the end marker, clip beat 4 -->
+  <StartRelative Value="0" />           <!-- always 0 with the loop off -->
+  <LoopOn Value="false" />
+  <OutMarker Value="20" />              <!-- stale; ignore -->
+</Loop>
+<!-- Plays clip beats 2 -> 4 once, at song beats 2 .. 4: the second half of the original clip. -->
+```
 
-Checks that make this solid:
-- sa_clip: 235200 samples at 44100 Hz = 5.333 s = 8 beats at 90 BPM = the clip's loop end.
-- ext_sample: 109189 samples at 48000 Hz = 2.2748 s; Live placed a marker at (2.2748 s, beat 4), so the file
-  reads as 105.5 BPM, which Live then also adopted as the song tempo.
-- au_reverse: the loop starts at clip beat 0.5495, *before* the first marker (beat 4.5495). Extending backwards
-  with the first pair's slope (120 BPM) gives 0.2748 s .. 2.2748 s: exactly the last 2 s of the reversed file,
-  i.e. the 2 s the clip played before reversing. (*Sampled*: the only case with a first marker after beat 0.)
+### Unwarped clip
 
-`SavedWarpMarkersForStretched` holds the markers while warping is off (au_warp_off): not used for playback,
-only kept for turning warp back on.
+From `au_warp_off.als` (song at 120 BPM): warp turned off on a clip at song beats 0 .. 4.
 
-### Worked example (sa_arr)
+```xml
+<Loop>
+  <LoopStart Value="0" />
+  <LoopEnd Value="2" />                 <!-- was 4 (beats); now 2 = SECONDS of the file:
+                                             4 beats at 120 BPM = 2 s -->
+  <LoopOn Value="false" />
+</Loop>
+<IsWarped Value="false" />
+<!--
+  Clip time is now file seconds, so in the 6.1 formula u must be seconds too:
+    u = seconds(x) - seconds(CurrentStart), converted with the song's tempo map (chapter 4).
+  The clip no longer follows tempo changes. Sampled; tempo changes inside an unwarped clip not tested.
+-->
+```
 
-Song tempo 90. The arrangement clip has `CurrentStart` 4, `CurrentEnd` 12, loop on, 0..8, `StartRelative` 0,
-markers (0 s, 0) and (0.0104167 s, 0.015625). What plays at song beat 6?
+### User warp markers
 
-- 6.3: `u` = 2, start marker `S` = 0, `S + u` = 2 < 8 -> clip beat 2.
-- 6.4: past the last marker, slope 0.0104167 / 0.015625 = 0.6667 s per beat -> 1.3333 s.
-- Sample 1.3333 * 44100 = 58800 of `80s Beat 90 bpm.wav`.
+From `wp_markers.als`: two markers placed by hand in the 90 BPM loop.
 
-## 6.5 The audio file: `SampleRef`
+```xml
+<WarpMarkers>
+  <WarpMarker Id="2" SecTime="0"                 BeatTime="0" />
+  <WarpMarker Id="4" SecTime="0.659705225330225" BeatTime="0.989557837995338" />  <!-- user marker -->
+  <WarpMarker Id="5" SecTime="1.333356053668556" BeatTime="2.25" />               <!-- user marker -->
+  <WarpMarker Id="3" SecTime="1.354189387001889" BeatTime="2.28125" />
+  <!-- Id 3 is the tempo marker from 6.2: it moved to 1/32 beat after the new last marker.
+       Last pair: 0.03125 beats in 0.0208333 s = 90 BPM. Ids 2, 4, 5, 3: not in position order. -->
+</WarpMarkers>
+```
 
-| field | meaning |
+### Reversed clip
+
+From `au_reverse.als`. There is no reverse flag: Live renders a new file and points the clip at it.
+
+```xml
+<RelativePathType Value="3" />
+<RelativePath Value="Samples/Processed/Reverse/Freeze 2-Operator [2026-11-20 150039]-2 R.wav" />
+                                        <!-- "<original file name> R.wav" -->
+<!-- Loop and warp markers are mirrored to match. A reader just plays the referenced file. -->
+```
+
+### Crossfade
+
+From `au_xfade.als`: a 1-beat crossfade across a cut at song beat 2.5. There is no crossfade element; the two
+clips carry it between them.
+
+```xml
+<!-- left clip, song beats 0 .. 2.5 -->
+<Fades>
+  <FadeInLength Value="0" />
+  <FadeOutLength Value="1" />           <!-- 1 beat -->
+  <CrossfadeInState Value="0" />
+  ...
+</Fades>
+
+<!-- right clip, song beats 2.5 .. 4 -->
+<Fades>
+  <FadeInLength Value="0" />            <!-- 0, although it fades in: -->
+  <FadeOutLength Value="0" />
+  <CrossfadeInState Value="1" />        <!-- marks it as the right side of the crossfade -->
+  ...
+</Fades>
+<!-- How the 1 beat is placed around the cut (before it, centred, ...) is not decoded. -->
+```
+
+### Note expression (MPE)
+
+From `mp_pitch.als`: a pitch slide on the C3 note of 6.1.
+
+```xml
+<PerNoteEventStore>
+  <EventLists>
+    <PerNoteEventList Id="0" NoteId="1" CC="-2">
+      <!--
+        NoteId  the MidiNoteEvent this belongs to (NoteId="1" = the C3 note)
+        CC      which expression:  -2 pitch     170.67 per semitone (8192 / 48: +-48 semitones)
+                                   -1 pressure  0..127
+                                   74 slide     0..127
+        Live 11 does not send these through a MIDI port (tested with a virtual port).
+      -->
+      <Events>
+        <PerNoteEvent TimeOffset="0.0314253454878454866" Value="0"
+                      CurveControl1X="0.5" CurveControl1Y="0.5" CurveControl2X="0.5" CurveControl2Y="0.5" />
+        <!-- TimeOffset: beats from the NOTE's start. Value 0 = no bend.
+             CurveControl*: shape of the segment that STARTS at this point; all 0.5 = straight line -->
+        <PerNoteEvent TimeOffset="1" Value="2063.88794" ... />
+        <!-- 1 beat after the note start: 2063.89 / 170.67 = +12.1 semitones -->
+      </Events>
+    </PerNoteEventList>
+  </EventLists>
+</PerNoteEventStore>
+```
+
+### Clip envelope
+
+From `sa_env.als`: in a Session audio clip, the track volume dips to -24 dB from clip beat 1 to 2.
+
+```xml
+<Envelopes>
+  <Envelopes>
+    <ClipEnvelope Id="0">                       <!-- Id: list position, ignore -->
+      <EnvelopeTarget>
+        <PointeeId Value="16136" />
+        <!--
+          The parameter this envelope moves. Find the element with Id="16136" among the set's
+          AutomationTarget / ModulationTarget / ControllerTargets.N elements; its parent is the
+          parameter. Here it is the track's own volume:
+              <Volume> <Manual Value="1" /> ... <AutomationTarget Id="16136">
+          On a MIDI track it can also be a MIDI controller (MidiControllers/ControllerTargets.N):
+              .0 pitch bend, .1 channel pressure, .(n+2) CC n
+        -->
+      </EnvelopeTarget>
+      <Automation>
+        <Events>
+          <!--
+            Time   clip time (beats here)
+            Value  in the parameter's stored unit: volume linear (1 = 0 dB), pan -1..1,
+                   filter frequency Hz, pitch bend -8192..8191
+            Id     creation counter; ignore and use document order
+            Between points the value moves in a straight line, unless the event that starts the
+            segment has CurveControl1X/1Y/2X/2Y attributes (a curve, chapter 9).
+            Two events at one Time = a jump.
+          -->
+          <FloatEvent Id="0" Time="-63072000" Value="1" />
+          <!-- the "default event": its Time is a fixed far-past number. It holds the value
+               BEFORE the first real point. With only one real point the envelope is constant. -->
+          <FloatEvent Id="3" Time="1" Value="1" />                 <!-- at beat 1: still 0 dB ... -->
+          <FloatEvent Id="1" Time="1" Value="0.06165956333" />     <!-- ... jump to -24.2 dB -->
+          <FloatEvent Id="2" Time="2" Value="0.06165956333" />     <!-- at beat 2: -24.2 dB ... -->
+          <FloatEvent Id="4" Time="2" Value="1" />                 <!-- ... jump back to 0 dB -->
+        </Events>
+        <AutomationTransformViewState>...</AutomationTransformViewState>   <!-- ignore -->
+      </Automation>
+      <LoopSlot><Value /></LoopSlot>            <!-- not tested -->
+      <ScrollerTimePreserver>...</ScrollerTimePreserver>                   <!-- ignore -->
+    </ClipEnvelope>
+  </Envelopes>
+</Envelopes>
+```
+
+The same element sits in arrangement clips (ce_arr), with one difference: there the `PointeeId` resolved to the
+parameter's `ModulationTarget`, not its `AutomationTarget` (sampled, 2.3). Arrangement clip envelopes seem to
+modulate the parameter rather than set it; their value range is not decoded. How a clip envelope combines with
+the track's own automation of the same parameter is in chapter 9.
+
+## 6.4 Evidence
+
+The test sets behind each statement (Appendix A has each set's parent and the change made).
+
+| topic | test sets |
 |---|---|
-| `SampleRef/FileRef/RelativePathType` | how to read `RelativePath`, see below |
-| `SampleRef/FileRef/RelativePath` | path with `/` separators |
-| `SampleRef/FileRef/Path` | absolute path on the machine that saved the set (contains the user name: Appendix E) |
-| `SampleRef/FileRef/Type` | 1 in every case (meaning unknown) |
-| `SampleRef/FileRef/LivePackName`, `LivePackId` | the pack for type 5 (`Core Library`, `www.ableton.com/0`) |
-| `SampleRef/FileRef/OriginalFileSize` | file size in bytes |
-| `SampleRef/FileRef/OriginalCrc` | a checksum, 16-bit range; algorithm unknown |
-| `SampleRef/LastModDate` | file modification time, Unix seconds |
-| `SampleRef/DefaultDuration` | length in samples |
-| `SampleRef/DefaultSampleRate` | sample rate of the file |
-
-### Recipe: find the file
-
-1. By `RelativePathType`:
-
-   | type | `RelativePath` is relative to | evidence |
-   |---|---|---|
-   | 3 | the project folder (the folder holding the `.als`): `Samples/Recorded/...`, `Samples/Processed/...` | tk_rec_audio, fz_freeze, au_reverse |
-   | 1 | the project folder too, but outside it: `../../../../../Documents/OpenPT_ext/ext.wav` | ext_sample (*sampled*) |
-   | 5 | the root of the Live Pack named in `LivePackName`; the Core Library is at `<Live install>/Resources/Core Library` | sa_clip, fz_freeze (device preset) |
-
-   Other type values have not been seen.
-2. If that fails (moved project, other machine), try `Path`.
-3. Check the match with `OriginalFileSize` (and `DefaultDuration` / `DefaultSampleRate` against the file header).
-
-Every clip carries its own full `SampleRef`, even when two clips use the same file (sa_two).
-
-## 6.6 Audio clip fields
-
-| field | meaning | evidence |
-|---|---|---|
-| `SampleVolume` | clip gain, **linear amplitude**: 1 = 0 dB, 1.58489585 = +4 dB | au_gain |
-| `PitchCoarse` | transpose in semitones | au_pitch (3) |
-| `PitchFine` | detune in cents | au_pitch (20) |
-| `IsWarped` | warp on; switches the clip-time unit (6.1) | au_warp_off |
-| `WarpMode` | 0 Beats, 1 Tones, 2 Texture, 3 Re-Pitch, 4 Complex, 6 Complex Pro (5 unused) | wp_* |
-| `TransientResolution` | Beats "Preserve": 3 = 1/8, 6 = Transients; *inferred* 0 1 Bar, 1 1/2, 2 1/4, 4 1/16, 5 1/32 | wp_params |
-| `TransientLoopMode` | Beats loop mode: 0 Off; 1 / 2 the two loop modes (not told apart) | wp_params |
-| `TransientEnvelope` | Beats envelope, 0..100 | wp_params |
-| `GranularityTones` | Tones grain size | wp_params |
-| `GranularityTexture`, `FluctuationTexture` | Texture grain size, flux | wp_params |
-| `ComplexProFormants`, `ComplexProEnvelope` | Complex Pro formants (0..100), envelope | wp_params |
-| `Ram` | RAM mode | wp_ram |
-| `HiQ` | high-quality interpolation | wp_hiq_fade |
-| `Fade` | the short click-free fades at the clip edges are on | wp_hiq_fade |
-
-All warp-mode parameters are stored as the values shown in the UI, and each mode keeps its own values when
-the mode changes: read only the ones that belong to `WarpMode`.
-
-**Fades** (`Fades/*`, arrangement clips):
-
-| field | meaning | evidence |
-|---|---|---|
-| `FadeInLength`, `FadeOutLength` | fade lengths in beats; 0 = no fade | au_fade_in (0.9925), au_fade_out |
-| `FadeInCurveSkew/Slope`, `FadeOutCurveSkew/Slope` | curve shape; meaning not decoded (au_fade_curve: skew 0.0477, slope -0.9) | au_fade_curve (*sampled*) |
-| `IsDefaultFadeIn/Out` | the edge has the short default fade (a split sets it on the new edges); off together with `Fade` false | au_split, wp_hiq_fade |
-| `CrossfadeInState` | 1 on the right-hand clip of a crossfade | au_xfade |
-
-**Crossfades**: there is no crossfade object. au_xfade: the left clip ends at the cut (2.5) with
-`FadeOutLength` 1; the right clip has `CrossfadeInState` 1 and no fade-in length. How the 1 beat is placed around
-the cut is *not decoded* (6.12).
-
-**Reverse** has no flag. Live renders a new file `Samples/Processed/Reverse/<name> R.wav`, points `SampleRef` at
-it and mirrors the loop and markers (au_reverse). A reader just plays the referenced file.
-
-## 6.7 MIDI clip content
-
-**Notes** are grouped by key: `Notes/KeyTracks/KeyTrack Id` with `MidiKey` (MIDI note number) and
-`Notes/MidiNoteEvent` elements:
-
-| attribute | meaning |
-|---|---|
-| `Time` | start in **clip time** (beats); the same frame as the loop values, so notes do not move when the loop does |
-| `Duration` | beats |
-| `Velocity` | 1..127 |
-| `VelocityDeviation` | Live 11 velocity range (random spread); 0 = none |
-| `OffVelocity` | release velocity, default 64 |
-| `Probability` | 0..1 chance that the note plays |
-| `IsEnabled` | false = the note is muted (md_note_mute) |
-| `NoteId` | the note's identity inside the clip; new ones come from `NoteIdGenerator/NextId` |
-
-**Note expressions (MPE)**: `Notes/PerNoteEventStore/EventLists/PerNoteEventList Id NoteId CC` holds
-`Events/PerNoteEvent TimeOffset Value` (+ curve controls, 0.5 = straight).
-
-| `CC` | expression | value |
-|---|---|---|
-| -2 | pitch | about 170.7 per semitone (8192 / 48: a +-48 semitone range) |
-| -1 | pressure | 0..127 |
-| 74 | slide | 0..127 |
-
-`NoteId` points at the `MidiNoteEvent` it belongs to; `TimeOffset` is in beats from the note start (mp_pitch,
-mp_press, mp_slide). Live 11 does not send these out through a MIDI port (cc_mpe, cc_mpe2).
-
-**Bank and program**: `BankSelectCoarse`, `BankSelectFine`, `ProgramChange` (-1 = off; else the raw 0-based
-value), sent at clip launch as CC 0, CC 32, program change, in that order (cc_bank).
-
-## 6.8 Clip envelopes
-
-`Envelopes/Envelopes/ClipEnvelope Id` modulates one parameter while the clip plays:
-
-- `EnvelopeTarget/PointeeId`: the target parameter (resolve it as in chapter 2). On a MIDI track this can also be a
-  MIDI controller, `ControllerTargets.N`: pitch bend `.0`, channel pressure `.1`, **CC n = `.(n+2)`** (chapter 9).
-- `Automation/Events`: `FloatEvent Time Value`, `Time` in **clip time**, `Value` in the parameter's stored unit
-  (volume linear, pan -1..1, filter frequency in Hz, pitch bend -8192..8191).
-- The first event, at `Time` -63072000, is the value before the first point (chapter 2). A step is two events at
-  the same time. With a single real point, the envelope is a constant.
-
-Session and arrangement clips use the same element (sa_env, ce_arr). How clip envelopes combine with track
-automation is chapter 9.
-
-## 6.9 Takes: `TakeId`
-
-The recording pass a clip comes from, linking arrangement clips to their take lanes (chapter 8).
-
-**Reading**: treat `TakeId` <= 0 as "no take", unless a take-lane clip carries the same Id. Values of 0 and 1 on
-clips that were never recorded appear without a clear rule (tk_* cases).
-**Writing**: -1 for new clips.
-
-## 6.10 Common fields
-
-| field | meaning | evidence |
-|---|---|---|
-| `Name` | clip name | au_name |
-| `Annotation` | the clip's info text | |
-| `Color` | palette index, as for tracks (chapter 2) | md_clip_color |
-| `Disabled` | true = clip **muted** (note: the opposite sense to the mixer's `Speaker`) | md_clip_mute |
-| `LaunchMode` | 0 Trigger, 1 Gate, 2 Toggle, 3 Repeat (LOM order; 1 confirmed, others *inferred*) | md_clip_launch |
-| `LaunchQuantisation` | LOM enum as-is, 0 = global | md_clip_launch (8) |
-| `Legato` | legato mode | md_clip_launch |
-| `VelocityAmount` | 0..1, how much note velocity affects clip volume | md_clip_launch |
-| `TimeSignature/TimeSignatures/RemoteableTimeSignature` | the clip's own signature as plain `Numerator` / `Denominator` (unlike the song's encoded value, chapter 4) | md_clip_sig |
-| `GrooveSettings/GrooveId` | the groove from the song's groove pool (chapter 4); -1 = none | gv_groove |
-| `FollowAction/*` | follow actions; *not tested* | |
-
-## 6.11 Not clip data
-
-Safe to ignore when reading:
-
-- **Ids**: the clip's own `Id` is a list position and changes on edits: moving or reversing a clip re-creates it
-  with a new Id (au_move, au_reverse). `KeyTrack` Ids and envelope event Ids churn too. Never use them as
-  identities.
-- **View state**: `LomId`, `LomIdView`, `ScrollerTimePreserver`, `TimeSelection`, `Grid`, `NoteEditorFold*`,
-  `ExpressionGrid`.
-- **Browser and cache data**: `SampleRef/SourceContext` (the browser entry the file came from; its inner
-  `FileRef Id` changes on every save), `Onsets` (edited transients, affect Beats mode only), `MarkersGenerated`,
-  `ClipFadesAreInitialized`.
-- **Freeze bookkeeping**: `FreezeStart`, `FreezeEnd` (0 outside frozen tracks).
-
-## 6.12 Open
-
-- `HiddenLoopStart/End`: they look like the loop brace while the loop is off (au_split: 0..4), but with the loop
-  on they do not match the start marker (md_start_marker: hidden 0, start marker 2). Not needed for playback.
-- `OutMarker` with the loop off (20 on freeze clips): stale value?
-- Looped arrangement clips longer than one loop (6.3 `mod` branch): not in the corpus yet.
-- Unwarped clips under tempo changes.
-- Fade units on unwarped clips (beats or seconds?), the fade curve fields, crossfade placement around the cut.
-- `Sync`, `IsSongTempoMaster`, `FileRef/Type`, the `OriginalCrc` algorithm, `TransientLoopMode` 1 vs 2.
+| position, Session vs Arrangement | md_arr, sa_arr, au_split, tl_comp, md_clip_loop, md_loop_start1, wp_double |
+| loop and markers | md_clip_loop, md_start_marker, md_loop_start1, au_split, tl_comp |
+| unwarped clips | au_warp_off |
+| warp markers | sa_clip, sa_arr, wp_seg_bpm, wp_double, wp_half, wp_markers, ext_sample, au_reverse |
+| file reference | tk_rec_audio, fz_freeze, au_reverse (type 3), ext_sample (type 1), sa_clip (type 5), sa_two |
+| warp modes and settings | wp_tones, wp_texture, wp_repitch, wp_complex, wp_complexpro, wp_params, wp_ram, wp_hiq_fade |
+| gain, pitch | au_gain, au_pitch |
+| fades, crossfade, reverse | au_fade_in, au_fade_out, au_fade_curve, au_split, au_xfade, au_reverse |
+| notes | md_clip, md_note_mute, md_arr |
+| note expressions | mp_pitch, mp_press, mp_slide, cc_mpe, cc_mpe2 |
+| bank / program | cc_bank |
+| clip envelopes | sa_env, sa_env2, sa_env_clear, ce_arr, ce_cc, ce_dev, ce_midi_vol |
+| takes | tk_* |
+| name, colour, mute, launch, signature, groove | au_name, md_clip_color, md_clip_mute, md_clip_launch, md_clip_sig, gv_groove |
+| Ids are not identities | au_move, au_reverse, au_split, wp_markers |

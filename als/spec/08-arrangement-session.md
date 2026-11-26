@@ -1,136 +1,326 @@
 # 8 Arrangement and Session
 
-*Where* clips sit. What a clip contains is chapter 6. Paths are relative to a track (`<Track>`).
+*Where* clips sit: the arrangement, the Session's clip slots and scenes, take lanes, and the rendered audio of a
+frozen track. What is inside a clip is chapter 6; the track element around all of this is chapter 5. The clip
+element is the same in every place:
 
-**Questions this chapter answers**
-
-| question | section |
+| where | path inside the track |
 |---|---|
-| where are a track's arrangement clips? | 8.2 |
-| which clip is in which Session slot? | 8.3 |
-| scenes: names, tempo, signature | 8.4 |
-| take lanes and comping: which clip came from which take? | 8.5 |
-| a frozen track: what plays, what is kept? | 8.6 |
-| what happens to clips on split, move, reverse? | 8.7 |
+| Arrangement, audio track | `DeviceChain/MainSequencer/Sample/ArrangerAutomation/Events/` |
+| Arrangement, MIDI track | `DeviceChain/MainSequencer/ClipTimeable/ArrangerAutomation/Events/` |
+| Session slot | `DeviceChain/MainSequencer/ClipSlotList/ClipSlot/ClipSlot/Value/` |
+| take lane | `TakeLanes/TakeLanes/TakeLane/ClipAutomation/Events/` |
+| frozen track (render) | `DeviceChain/FreezeSequencer/Sample/ArrangerAutomation/Events/` |
 
-## 8.1 Overview
+**Words used in the comments.** *song beats* = beats (quarter notes) from the start of the Arrangement. *ignore* =
+carries no music. *not tested* = no test set changed it. *inferred* = a guess that fits the data. *sampled* = seen
+in one test set. Everything still open is collected in [Appendix C](C-open.md).
 
-| container | holds | path |
-|---|---|---|
-| arrangement, audio track | `AudioClip`s at song-beat positions | `DeviceChain/MainSequencer/Sample/ArrangerAutomation/Events` |
-| arrangement, MIDI track | `MidiClip`s | `DeviceChain/MainSequencer/ClipTimeable/ArrangerAutomation/Events` |
-| Session | one slot per scene, each empty or one clip | `DeviceChain/MainSequencer/ClipSlotList/ClipSlot` |
-| take lanes | clips per lane | `TakeLanes/TakeLanes/TakeLane/ClipAutomation/Events` |
-| freeze render | `AudioClip`s | `DeviceChain/FreezeSequencer/Sample/ArrangerAutomation/Events` (+ its `ClipSlotList`) |
+## 8.1 Arrangement clips
 
-The clip element is the same in all of them (6).
+From `md_arr.als`: the Session clip of 6.1 copied to the Arrangement at beat 8, on a MIDI track.
 
-## 8.2 Arrangement clips
+```xml
+<MidiTrack Id="15">
+  ...
+  <DeviceChain>
+    ...
+    <MainSequencer>
+      ...
+      <ClipTimeable>                    <!-- MIDI track. An audio track has <Sample> here instead,
+                                             with the same content -->
+        <ArrangerAutomation>
+          <Events>
+            <!--
+              The track's arrangement clips. Each covers CurrentStart <= x < CurrentEnd in song
+              beats (6.1). In every test set the list is sorted by CurrentStart and clips do not
+              overlap; sort by CurrentStart to be safe.
+            -->
+            <MidiClip Id="0" Time="8">  <!-- Id: list position, not an identity (below) -->
+              <LomId Value="0" />
+              <LomIdView Value="0" />
+              <CurrentStart Value="8" />   <!-- song beats: from beat 8 (bar 3 in 4/4) ... -->
+              <CurrentEnd Value="12" />    <!-- ... to beat 12 -->
+              ...                          <!-- the rest of the clip: 6.1 -->
+            </MidiClip>
+          </Events>
+          <AutomationTransformViewState>...</AutomationTransformViewState>   <!-- ignore -->
+        </ArrangerAutomation>
+      </ClipTimeable>
+```
 
-The `Events` list holds the track's arrangement clips, in time order (*observed*; sort by `CurrentStart` to be
-safe). Each clip's position is `CurrentStart` .. `CurrentEnd` in song beats (6.2). Clips of one track do not
-overlap.
+Edits re-create clips. From `au_move.als`: the clip `Op (Freeze)` (0 .. 4, `Id="0"`) dragged to beat 8; the
+small tail clip stayed.
 
-The clips' list `@Id`s are not identities: moving or reversing a clip re-creates it with a new Id (au_move,
-au_reverse); a split gives the right-hand part the next free Id (au_split).
+```xml
+<Events>
+  <AudioClip Id="1" Time="4">...</AudioClip>    <!-- the tail clip, untouched: 4 .. 4.5495 -->
+  <AudioClip Id="2" Time="8">...</AudioClip>    <!-- the moved clip, 8 .. 12: NEW Id 2, the next free one -->
+</Events>
+<!--
+  What edits look like in the data (details in chapter 6):
+    move              the clip is re-created with a new Id at the new position (this example)
+    split             the left part is shortened (CurrentEnd, LoopEnd); the right part is a new
+                      clip with the next free Id, its LoopStart at the cut (6.3 "Loop off")
+    crossfade         fades on both clips, no crossfade element (6.3)
+    reverse           a new rendered file and a new clip Id (6.3)
+    duplicate loop    LoopEnd, CurrentEnd and OutMarker doubled, notes copied with new NoteIds
+    copy Session -> Arrangement   a new arrangement clip with the same content; the slot keeps
+                      its clip (this section's first example)
+  So never use a clip's Id to follow it across versions of a set.
+-->
+```
 
-## 8.3 Session clip slots
+## 8.2 Session clip slots
 
-`DeviceChain/MainSequencer/ClipSlotList/ClipSlot@Id` = the **scene index** (0-based), one slot per scene, in
-every track with a `MainSequencer`. The same list exists in `FreezeSequencer`.
+From `md_clip.als`: a MIDI track with one clip in the first slot of eight.
 
-| field | meaning | evidence |
-|---|---|---|
-| `ClipSlot/ClipSlot/Value` | empty, or one `MidiClip` / `AudioClip` | md_clip, sa_clip |
-| `ClipSlot/HasStop` | the slot shows a stop button (true by default); *not tested* | |
-| `ClipSlot/NeedRefreeze` | freeze bookkeeping (8.6); not content | fz_freeze |
+```xml
+<MainSequencer>
+  ...
+  <ClipSlotList>
+    <!--
+      One ClipSlot per scene, in every track that has a MainSequencer (audio and MIDI tracks).
+      @Id = the SCENE INDEX, 0-based: ClipSlot Id="2" is the slot in the row of Scene Id="2" (8.3).
+      FreezeSequencer has a ClipSlotList of the same length (8.5).
+    -->
+    <ClipSlot Id="0">
+      <LomId Value="0" />               <!-- ignore -->
+      <ClipSlot>
+        <Value>
+          <MidiClip Id="0" Time="0">...</MidiClip>
+          <!-- The clip (6.1). A Session clip has no position: Time and CurrentStart are 0. When
+               launched it plays from its start marker, quantised to LaunchQuantisation (6.1). -->
+        </Value>
+      </ClipSlot>
+      <HasStop Value="true" />          <!-- the slot shows a stop button; true in every test set,
+                                             not tested -->
+      <NeedRefreeze Value="true" />     <!-- freeze bookkeeping: false right after freezing (8.5);
+                                             ignore -->
+    </ClipSlot>
+    <ClipSlot Id="1">
+      <LomId Value="0" />
+      <ClipSlot>
+        <Value />                       <!-- empty slot -->
+      </ClipSlot>
+      <HasStop Value="true" />
+      <NeedRefreeze Value="true" />
+    </ClipSlot>
+    ...                                 <!-- slots 2 .. 7, empty -->
+  </ClipSlotList>
+```
 
-A Session clip has no position (`Time`, `CurrentStart` 0, 6.2) and plays from its start marker when launched.
-Duplicating a slot copies the clip into the next slot (md_dup_slot).
+What was playing in the Session. From `tk_rec_midi2.als`: a MIDI clip recorded into slot 2 (index 1):
 
-**Nothing records which slot is playing.** `<Track>/SavedPlayingSlot` (-1) and `SavedPlayingOffset` (0) never
-changed in the corpus (*open*: maybe the state of a track that left the Arrangement, 3.2).
+```xml
+<MidiTrack Id="15">
+  ...
+  <SavedPlayingSlot Value="1" />        <!-- -1 in a fresh set. After a Session clip was recorded or
+                                             played: that clip's slot index (here 1, the slot just
+                                             recorded). Inferred: the clip playing, or the last one
+                                             launched, when the set was saved -->
+  <SavedPlayingOffset Value="4" />      <!-- 4 after a 1-bar recording, 0 after playback probes.
+                                             Unit and meaning not decoded (beats into the clip?) -->
+```
 
-## 8.4 Scenes
+Whether a saved slot means the track was off the Arrangement (3.2), and whether Live resumes it on load, is open
+(App. C).
 
-`LiveSet/Scenes/Scene@Id` = scene index; document order = row order. Adding, deleting or duplicating a scene adds
-or removes a `ClipSlot` in **every** track (both sequencers) (sc_create, sc_delete, sc_dup).
+## 8.3 Scenes
 
-| field | meaning | evidence |
-|---|---|---|
-| `Name` | scene name; "" = none | sc_name |
-| `Color` | palette index, -1 = none (2.7) | sc_color |
-| `Tempo`, `IsTempoEnabled` | tempo set when the scene launches, if enabled | sc_tempo (140) |
-| `TimeSignatureId`, `IsTimeSignatureEnabled` | signature set on launch, encoded as in 4.3 (201 = 4/4) | (default only) |
-| `Annotation` | info text | |
-| `FollowAction/*` | scene follow actions (Live 11): `FollowTime`, `FollowActionA/B`, `FollowChanceA/B`, `JumpIndexA/B`, `LoopIterations`, `IsLinked`, `FollowActionEnabled`; *not tested* | |
+From `sc_tempo.als`: scene 2 given its own tempo, 140 BPM.
 
-## 8.5 Take lanes and comping
+```xml
+<LiveSet>
+  ...
+  <Scenes>
+    <!--
+      One Scene per Session row, in row order. @Id = the scene index, the same number as the
+      ClipSlot @Id of that row in every track. Adding, deleting or duplicating a scene adds or
+      removes one ClipSlot in EVERY track (both sequencers).
+    -->
+    <Scene Id="0">...</Scene>
+    <Scene Id="1">
+      <FollowAction>                    <!-- scene follow actions (Live 11): same fields as a clip's
+                                             (6.1). Not tested -->
+        <FollowTime Value="4" />
+        <IsLinked Value="true" />
+        <LoopIterations Value="1" />
+        <FollowActionA Value="4" />
+        <FollowActionB Value="0" />
+        <FollowChanceA Value="100" />
+        <FollowChanceB Value="0" />
+        <JumpIndexA Value="0" />        <!-- 0 here, 1 in clips and in a scene added later (sc_create) -->
+        <JumpIndexB Value="0" />
+        <FollowActionEnabled Value="false" />
+      </FollowAction>
+      <Name Value="" />                 <!-- scene name; "" = none (sc_name: "Intro") -->
+      <Annotation Value="" />           <!-- info text -->
+      <Color Value="-1" />              <!-- palette index (2.7), -1 = no colour -->
+      <Tempo Value="140" />             <!-- BPM, set when the scene is launched ... -->
+      <IsTempoEnabled Value="true" />   <!-- ... only if this is true. Setting a tempo turned it on -->
+      <TimeSignatureId Value="201" />   <!-- signature set on launch, encoded as the song's (4.1):
+                                             201 = 4/4. Only the default seen -->
+      <IsTimeSignatureEnabled Value="false" />   <!-- not tested -->
+      <LomId Value="0" />               <!-- ignore -->
+      <ClipSlotsListWrapper LomId="0" />   <!-- ignore -->
+    </Scene>
+    ...
+  </Scenes>
+```
 
-Live 11 comping: recordings in the Arrangement create **take lanes** below the track; the user picks ranges from
-the lanes, which are **copied** into the main lane.
+## 8.4 Take lanes and comping
 
-| field | meaning | evidence |
-|---|---|---|
-| `TakeLanes/TakeLanes/TakeLane@Id` | one lane | tl_lane, tk_rec_arr |
-| `TakeLane/Name` | lane name ("Lane", "Take 1"...) | tl_comp |
-| `TakeLane/ClipAutomation/Events` | the lane's clips (song-beat positions, like the main lane) | tl_comp |
-| `TakeLane/Audition` | the lane is being auditioned; view state | |
-| `TakeLane/Height`, `TakeLanes/AreTakeLanesFolded` | view state | |
-| `<Clip>/TakeId` | the recording pass (take) a clip comes from (6.9) | tk_* |
-| `DeviceChain/MainSequencer/Recorder/TakeCounter` | the last take number on this track | tk_* |
+Live 11 comping: recording in the Arrangement puts each pass on a **take lane** below the track; the user copies
+ranges from the lanes into the main lane. From `tk_rec_arr.als`: about one bar of MIDI recorded in the
+Arrangement, on an empty track.
 
-**There is no comp object.** The comp result is ordinary clips in the main lane. tl_comp: one take on a lane
-(0..4); copying beats 1..3 to the main lane split the main clip into 0..1 (original, shortened), 1..3 (new) and
-3..4. All pieces keep the source's `TakeId`.
+```xml
+<MidiTrack Id="15">
+  ...
+  <TakeLanes>
+    <TakeLanes>
+      <TakeLane Id="0">                 <!-- one lane; Id: list position (lane order vs Id with several
+                                             lanes: not tested) -->
+        <Height Value="51" />           <!-- ignore: view -->
+        <IsContentSelectedInDocument Value="false" />   <!-- ignore: selection -->
+        <ClipAutomation>
+          <Events>
+            <MidiClip Id="0" Time="0">...</MidiClip>
+            <!-- A COPY of the recorded clip, in song beats like the main lane. Its TakeId is 1,
+                 the same as the clip in the main lane (below). -->
+          </Events>
+          <AutomationTransformViewState>...</AutomationTransformViewState>
+        </ClipAutomation>
+        <Name Value="Lane" />           <!-- lane name, as shown -->
+        <Annotation Value="" />
+        <Audition Value="false" />      <!-- the lane is being auditioned; ignore -->
+      </TakeLane>
+    </TakeLanes>
+    <AreTakeLanesFolded Value="true" />   <!-- ignore: lanes hidden -->
+  </TakeLanes>
+  ...
+      <ClipTimeable>
+        <ArrangerAutomation>
+          <Events>
+            <MidiClip Id="0" Time="0">
+              ...
+              <CurrentStart Value="0" />
+              <CurrentEnd Value="6.5706665730103229" />   <!-- as long as the recording ran -->
+              <Name Value="MIDI" />
+              ...
+              <TakeId Value="1" />      <!-- = the take lane clip's TakeId: this clip came from that take -->
+      ...
+      <Recorder>
+        <IsArmed Value="false" />
+        <TakeCounter Value="1" />       <!-- 0 -> 1: every recording pass counts one up -->
+      </Recorder>
+<!--
+  TAKE NUMBERS. Every recording pass increments the sequencer's TakeCounter (Session and
+  Arrangement, audio and MIDI; freezing counts as a pass of the FreezeSequencer, 8.5).
+  An ARRANGEMENT recording writes the new number as TakeId on the recorded clip AND on its copy
+  in a new take lane. A SESSION recording leaves TakeId -1.
+  Which take a main-lane clip comes from: the take-lane clip with the same TakeId (> 0). If there
+  is none, the clip is not from a recorded take (never-recorded clips have -1, 0 or 1, 6.1).
+  Take lanes do not play (3.3). A converter may carry them as muted lanes or alternate playlists.
+-->
+```
 
-**Take numbers.** Every recording pass increments `TakeCounter` (session and arrangement, audio and MIDI; freezing
-counts too, in `FreezeSequencer`). An **arrangement** recording stamps the new value as `TakeId` on the recorded
-clip *and* on a copy in a new take lane (tk_rec_arr: both 1). A **Session** recording leaves `TakeId` -1
-(tk_rec_midi, tk_rec_audio).
+**Comping** creates no comp object. From `tl_comp.als`: a take lane holding a copy of the clip `Op (Freeze)`
+(0 .. 4); beats 1 .. 3 of it were copied into the main lane:
 
-### Recipe: which take does a main-lane clip come from?
+```xml
+<!-- main lane, before (tl_lane): Id 0 at 0 .. 4 and the tail clip Id 1 at 4 .. 4.5495. After: -->
+<Events>
+  <AudioClip Id="0" Time="0">...</AudioClip>   <!-- 0 .. 1: the original, shortened -->
+  <AudioClip Id="3" Time="1">...</AudioClip>   <!-- 1 .. 3: the range copied from the take lane -->
+  <AudioClip Id="2" Time="3">...</AudioClip>   <!-- 3 .. 4: the rest of the original -->
+  <AudioClip Id="1" Time="4">...</AudioClip>   <!-- the tail clip, untouched -->
+</Events>
+<!-- Ordinary clips (loop off, LoopStart 0 / 1 / 3 = their part of the file). All three keep the
+     source's TakeId 2, here the freeze pass the clip was rendered in (8.5). -->
+```
 
-Find a `TakeLane` clip with the same `TakeId` (> 0). If none: the clip is not from a recorded take (`TakeId` 0
-and 1 also appear on clips never recorded, 6.9).
+## 8.5 Freeze and flatten
 
-Take lanes do not play (3.3); a converter may carry them as muted lanes or alternate playlists.
+**Freeze** renders a track to audio and bypasses its devices; the clips and devices stay. From `fz_freeze.als`: the
+Operator track of `op_arr.als` (one MIDI clip, 0 .. 4) frozen.
 
-## 8.6 Freeze and flatten
+```xml
+<MidiTrack Id="15">
+  ...
+  <Freeze Value="true" />               <!-- the track is frozen: Live plays the render below -->
+  <NeedArrangerRefreeze Value="true" /> <!-- true in every test set, frozen or not; ignore -->
+  <PostProcessFreezeClips Value="2" />  <!-- 0 -> 2 when frozen; meaning not decoded -->
+  <DeviceChain>
+    ...
+    <MainSequencer>                     <!-- unchanged: the original clips. Every ClipSlot has
+                                             NeedRefreeze false now -->
+    ...
+    <FreezeSequencer>
+      <!--
+        Same shape as MainSequencer (5.2): device fields to ignore, a ClipSlotList with one slot
+        per scene, MonitoringEnum, the five *ModulationTarget, a Recorder. Its Sample holds the
+        render of the Arrangement. Frozen Session clips: not tested (expected in its slots).
+      -->
+      ...
+      <Sample>
+        <ArrangerAutomation>
+          <Events>
+            <AudioClip Id="0" Time="0">   <!-- "Op (Freeze)": the render of the clip, 0 .. 4.
+                                               FreezeStart 0, FreezeEnd 4 = the rendered range -->
+              ...
+            </AudioClip>
+            <AudioClip Id="1" Time="4">   <!-- "Op (Freeze tail)": what the devices still sound after
+                                               the last clip, 4 .. 4.5495. FreezeStart / End 0 -->
+              ...
+            </AudioClip>
+            <!-- Both play the SAME file, Samples/Processed/Freeze/Freeze 2-Operator
+                 [2026-11-20 150039]-2.wav (1.4): the tail clip has LoopStart 4, i.e. it plays
+                 the file from beat 4 on. Both have TakeId 2 (the freeze pass). -->
+          </Events>
+          ...
+      <Recorder>
+        <IsArmed Value="false" />
+        <TakeCounter Value="2" />       <!-- 1 -> 2: the render counts as a recording pass -->
+      </Recorder>
+    </FreezeSequencer>
+```
 
-**Freeze** (fz_freeze) renders the track to audio and bypasses its devices; the original clips and devices stay.
+Reading a frozen track: play the freeze clips (what Live plays) or the original clips and devices (what the user
+can edit).
 
-| field | meaning |
+**Flatten** replaces the frozen track with an audio track. From `fz_flatten.als`:
+
+```xml
+<Tracks>
+  <AudioTrack Id="14">...</AudioTrack>
+  <AudioTrack Id="16">                  <!-- a NEW track (new @Id) in place of MidiTrack 15 -->
+    ...
+    <Name>
+      <EffectiveName Value="Operator" />
+      <UserName Value="Operator" />     <!-- set by flattening: the frozen track was the unnamed
+                                             "2-Operator" (UserName "") -->
+      <Annotation Value="" />
+      <MemorizedFirstClipName Value="Op (Freeze)" />   <!-- set by flattening; not decoded -->
+    </Name>
+    ...
+          <Events>                      <!-- the two freeze clips, now ordinary arrangement clips -->
+            <AudioClip Id="0" Time="0">...</AudioClip>   <!-- "Op (Freeze)" -->
+            <AudioClip Id="1" Time="4">...</AudioClip>   <!-- "Op (Freeze tail)" -->
+          </Events>
+<!-- Nothing in the set remembers the MIDI track, its clips or its devices. -->
+```
+
+## 8.6 Evidence
+
+| topic | test sets |
 |---|---|
-| `<Track>/Freeze` | true = frozen |
-| `<Track>/PostProcessFreezeClips` | 2 after freezing (*meaning open*) |
-| `DeviceChain/FreezeSequencer/Sample/ArrangerAutomation/Events/AudioClip` | the render of the Arrangement: one clip for the content + one **tail** clip (the device tail after the last clip, fz_freeze: 4..4.5495) |
-| `DeviceChain/FreezeSequencer/Recorder/TakeCounter` | +1 (the render is a take); the freeze clips carry it as `TakeId` |
-| `ClipSlot/NeedRefreeze`, `<Track>/NeedArrangerRefreeze` | false once rendered; true = render out of date |
-
-Render files: `Samples/Processed/Freeze/Freeze <track> [<date time>]-<n>.wav` (1.4). The freeze clips'
-`FreezeStart` / `FreezeEnd` hold the rendered range.
-
-Reading a frozen track: either play the freeze clips (what Live plays) or the original clips + devices (what can
-be edited). Session clips on a frozen track: *not tested* (render into the `FreezeSequencer`'s slots expected).
-
-**Flatten** (fz_flatten) replaces the track by a new `AudioTrack` (new track Id) with the freeze clips as normal
-arrangement clips ("Op (Freeze)", "Op (Freeze tail)"). Nothing in the set remembers the original.
-
-## 8.7 Edits seen as data
-
-| edit | what the set shows | evidence |
-|---|---|---|
-| split | left clip shortened (`CurrentEnd`, `LoopEnd`); right part = new clip, new Id, its `LoopStart` at the cut | au_split |
-| move | clip re-created with a new Id at the new position | au_move |
-| crossfade | fades on both clips, no crossfade object (6.6) | au_xfade |
-| reverse | new file, new clip Id, loop / markers mirrored (6.6) | au_reverse |
-| duplicate loop | loop and `CurrentEnd` doubled, notes copied with new `NoteId`s | md_dup_loop |
-| copy Session -> Arrangement | a new arrangement clip, same content; the slot clip stays | md_arr, sa_arr |
-
-## 8.8 Open
-
-- Which Session clip is playing / "Back to Arrangement" (`SavedPlayingSlot`).
-- Freeze of Session clips; `PostProcessFreezeClips`.
-- Scene follow actions, scene signature; `HasStop`.
-- Several take lanes, take lane order vs `@Id`, auditioning.
+| arrangement clips, sorted, no overlap | md_arr, sa_arr, au_split, tl_comp, op_arr, all clip lists |
+| edits re-create clips | au_move, au_split, au_reverse, au_xfade, md_dup_loop, md_arr |
+| clip slots = scenes | md_clip, md_dup_slot, sa_clip, sc_create, sc_delete, sc_dup |
+| saved playing slot | tk_rec_audio, tk_rec_midi, tk_rec_midi2, cc_bank, cc_smoke |
+| scenes | sc_name, sc_tempo, sc_color, sc_create, sc_delete, sc_dup |
+| take lanes, take numbers | tk_rec_arr, tk_rec_midi, tk_rec_midi2, tk_rec_audio, tl_lane |
+| comping | tl_comp |
+| freeze, flatten | fz_freeze, fz_flatten |
