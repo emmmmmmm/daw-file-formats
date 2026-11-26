@@ -565,7 +565,7 @@ pl_3rd,2624/261c/261b/2627/2616/2615/2613/1038,0x12,hex12,4e 69 49 6e 4e 69 4b 3
 pl_3rd_param,-,,,,Kontakt's state chunk is opaque: carry it as a blob
 pl_q3,1018/1017,0x03,str,FabFilter Pro-Q 3,plugin type name
 pl_q3,2624/261c/261b/2627/2616/2615/2613/1038,0x12,hex12,46 61 62 46 46 51 33 70 46 51 33 32,instance IDs
-pl_q3_param,2624/261c/261b/2627/2616/2615/2613/1038,0x53a,f32,0.16666675,"FFBS float 315 = output gain, linear over +-36 dB: +6 dB"
+pl_q3_param,2624/261c/261b/2627/2616/2615/2613/1038,0x53a,f32,0.16666675,"FFBS float 315 = output gain, linear over +-36 dB: +6 dB; zeroed in the published samples (third-party plugin state)"
 in_plugin,1018/1017,0x03,str,Click II,plugin type name
 in_plugin,2624/2621/2627/2616/2615/2613/1038,0x12,hex12,44 69 67 69 63 6c 69 6b 43 6b 52 54,insert on the instrument track
 inst_plugin,1018/1017#1,0x03,str,Xpand!2,instrument plugin type

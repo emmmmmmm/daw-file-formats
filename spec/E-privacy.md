@@ -57,7 +57,8 @@ macOS paths, and some hold more than on Windows:
 - **Device names** of the audio interface in the I/O path list `1022` (`Analog 1-8`, `Microphone 1-2`, ...).
 - **Text the user typed:** track, clip and marker names, comments, Session Info fields (3.5).
 - **Plugin state** (`1038`) can contain vendor data such as preset names, library names or file paths (Kontakt's
-  chunk is opaque and has not been checked).
+  chunk is opaque and has not been checked). A third-party plugin's state is also the vendor's content, and it
+  may hold more than parameter values (a Kontakt instrument can carry scripts).
 - `0003` names the edition (`Pro Tools Studio`), which hints at the licence type.
 - **UIDs** (2.3) and clip modification stamps (`2629` +0x89) are made the same way: u32 milliseconds since Pro
   Tools was launched, then a u32 counter shared by all new IDs of that run. At launch the counter starts at the
@@ -101,10 +102,14 @@ The published samples of Appendix C are scrubbed this way:
 | the two folders above the session folders | `Studio`, `Sessions` (block sizes and `0002` rebuilt) |
 | MAC | `02 00 00 00 00 01` |
 | volume serial | `01 00 00 00` |
+| vendor data of third-party plugin states (`1038` from +0x42 to the payload end, manufacturer at +0x12 not `Digi`, 9.7) | zero bytes (same length) |
 
 Kept: session, track, clip and file names, the save history (its paths with the replaced user name), Session Info,
-timestamps, device names, plugin state. Pro Tools opens scrubbed sessions, also with a replacement of another
-length. The stored paths now point to another user's folder: Pro Tools still finds the
+timestamps, device names, the state of Avid's own plugins (Complete Controls State). The zeroed plugin states are
+Kontakt 8 (`pl_3rd`, `pl_3rd_param`), FabFilter Pro-Q 3 (`pl_q3`, `pl_q3_param`) and Xpand!2 (`inst_plugin`,
+`inst_midi_trk`, `inst_route`); their `1038` header still names the plugin. Pro Tools opens these sessions without
+a warning, and the plugins load with their default settings. Pro Tools opens scrubbed sessions, also with a
+replacement of another length. The stored paths now point to another user's folder: Pro Tools still finds the
 audio files in the `Audio Files` folder next to the session, and asks for them when they are missing there.
 
 ## Test vectors

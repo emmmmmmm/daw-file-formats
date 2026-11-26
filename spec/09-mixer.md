@@ -152,7 +152,8 @@ level, `260c` pan, `260c#1` second panner, `260a#3`, `485a`.
 >    the child position in `2627` (`2625` = empty).
 > 2. **Cut the blob.** `1038` +0x06 u32 = payload size - 0x0e. The plugin's state is +0x0e to the payload end:
 >    a header up to +0x42, then vendor data (layout below). Read it as a raw payload (1.3): the vendor bytes
->    can look like child blocks (3 of 32 samples).
+>    can look like child blocks (3 of the 32 states before scrubbing, all third-party; none in the samples,
+>    where that data is zeroed).
 > 3. **Name it.** Match the three 4CCs at +0x12 against the byte-reversed IDs in `1018/1017`; skip `Polyphonic`
 >    and the hidden HEAT in slot 10 (9.10).
 > 4. **See also** plugin automation `2616/2614` (10.2) and personal data in the state (E.3).
@@ -214,6 +215,13 @@ Vendor data:
 - Kontakt 8: an opaque 63 KB vendor chunk (`NiK8plug settings`, `hsin` / `DSIN` sections, GUIDs, compressed
   data); a one-knob change rewrites it throughout.
 - Others: opaque. Carry the whole `1038` payload as a blob.
+
+**In the published samples, third-party vendor data is zeroed** (E.4): in every `1038` whose manufacturer
+(+0x12) is not `Digi`, the bytes from +0x42 to the payload end are zero. The header (sizes, 4CCs, chunk ID and
+name) is kept, so the plugin can still be named and cut out. This affects Kontakt 8, Pro-Q 3 and Xpand!2. The
+vendor-data layouts above were read from the unscrubbed sessions, so they can't be checked against the samples
+(the expected value of `pl_q3_param` at +0x53a is marked as such). Avid's Complete Controls States are kept. A
+zeroed state is still a valid file: Pro Tools opens it, and the plugin loads with its default settings.
 
 ## 9.8 VCA and groups
 - **VCA master** `261f` (children `102d`, `2515/200a/2015`, `2610`): own +0x08 `str` = name of the group it
