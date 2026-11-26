@@ -1,8 +1,7 @@
 # Appendix C - Open questions
 
-Ordered by impact on reading. Each item names a **proposed case** that would close it (not in the corpus yet;
-names follow the lab's prefixes). *Audio probe* = a set written by hand, played and recorded inside Live
-(chapter 0).
+Ordered by impact on reading. Each item names a **proposed case** that would close it. *Audio probe* = a set
+written by hand, played and recorded inside Live (chapter 0).
 
 ## C.1 Affects what plays (high)
 
@@ -26,7 +25,7 @@ names follow the lab's prefixes). *Audio probe* = a set written by hand, played 
 | MIDI mapping modes (`ControllerMapMode` other than 0: relative, takeover) | 2.4 | `dv_midi_map_rel` (manual) |
 | `ResetNonautomatedMidiControllersOnClipStarts`: stored per set (1.3); what Live sends when it is on | 1.3 | `so_reset_cc_probe` (MIDI probe: a CC envelope clip, then a clip without one) |
 | Device parameters stored in their own scale (284 rows of Appendix D): how the stored number maps to the shown value | D | per device: read `str_for_value` over the whole range (the API gives it), as was done for the fader (7.1) |
-| VST2 / AU plugins, `DeviceType` values other than 2, when `IsPlaceholderDevice` becomes true (a missing VST3 left it false) | 10.5 | `pl_vst2` (needs a VST2 plugin; none installed in the lab), `pl_missing_b` (remove an installed plugin, then open) |
+| VST2 / AU plugins, `DeviceType` values other than 2, when `IsPlaceholderDevice` becomes true (a missing VST3 left it false) | 10.5 | `pl_vst2` (needs a VST2 plugin), `pl_missing_b` (remove an installed plugin, then open) |
 | Groove algorithm (behaviour, not data) | 4.3 | audio or MIDI probe, if ever needed |
 
 ## C.3 Partly understood (low)

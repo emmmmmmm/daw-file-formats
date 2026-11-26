@@ -174,7 +174,7 @@ are referenced where they are unless the user runs *Collect All and Save*.
 |---|---|
 | gzip header, XML encoding, line ends | all |
 | root element, version fields | all (one Live version) |
-| byte-stable re-saves | batch 1 (no churn in 60 cases); sa_clip, sa_two (the `FileRef` Id) |
+| byte-stable re-saves | the first 60 cases of Appendix A (tr_, mx_, rt_, so_, sc_, early md_ / dv_: no unrelated changes in any diff); sa_clip, sa_two (the `FileRef` Id) |
 | sets written by a script load | cc_bank, cc_mpe, cc_mpe2, cc_smoke, cc_sweep |
 | settings not stored | so_swing, so_metro, lk_lock, so_chase, so_chase_back (no file change) |
 | Options stored per set | so_delay_comp, so_reduced_latency, so_reset_cc, so_solo_in_place (each with a `_back` set) |

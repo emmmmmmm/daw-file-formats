@@ -37,8 +37,3 @@ A set can be anonymised by plain text edits:
 Third-party plugin blobs (10.5) should be zeroed or dropped if their content is unknown. The two in the
 corpus (FabFilter Pro-Q 3, iZotope RX 11) hold only a preset name, the track name and binary data, and are kept.
 
-How the published files (`data/sessions/`) were scrubbed: account names after `Users/` replaced by `user01`
-(the lab's) and `user02`, `user03` (factory-preset builders); the lab folder `OpenPT` renamed `Studio` (whole
-path components, so relative paths keep their depth); the dates in timestamped file names set to 2026-11-26
-(times kept); `LastModDate` of project samples and the files' modification times set to 2026-11-26 12:00 UTC.
-Names, annotations, Core Library paths and plugin states are kept. `Backup/` folders are left out.

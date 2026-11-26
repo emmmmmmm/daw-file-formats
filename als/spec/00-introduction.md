@@ -50,30 +50,26 @@ is backed by such pairs, listed in the evidence table of its chapter; [Appendix 
 every case with its parent and the change made. No Live code was disassembled.
 
 Playback questions were answered with **probes**: a set written by hand (or changed by hand from a Live-made
-parent), opened in Live, played, and what Live sent was recorded, then Live saved the set again.
+parent), opened in Live and played while what Live sent was recorded.
 
 - **MIDI probes** (`cc_*`, 9.4) play into a virtual MIDI port.
 - **Audio probes** (`pv_*`) play test files and record Live's main output inside Live (input "Resampling"). The
   test file `pr_ramp.wav` has a constant left channel (0.5) and a ramp on the right (0.5 x position in the
   file), so every recorded sample tells both the gain applied and which sample of the file was playing.
-  Accuracy: 0.01 dB and a fraction of a sample. They live in a second project, `probe Project/`, rooted in
-  `pr_seed` (a copy of `base`). The probe sets themselves are not published, as they repeat XML shown by other
-  sets; what was measured is: [`data/probes/<set>.csv`](../data/probes/) holds each probe's recording.
+  Accuracy: 0.01 dB and a fraction of a sample. The probe sets are not published (they repeat XML shown by
+  other sets; the excerpts from `pv_tempo_up` and `pv_ce_arr_neg` are the exceptions); each recording is in
+  [`data/probes/<set>.csv`](../data/probes/).
 
 **The corpus** is the set of test cases in Appendix A: 432 sets (`base`, its copy `pr_seed`, 425 one-change
 cases including 33 audio probes, and 5 MIDI probes), all descended from `base`. Six more cases produced no file
 (the change was not stored, or Live refused it). Statements about "every set" or "the corpus" refer to the 432,
-and were checked against all of them. Published in [`data/sessions/`](../data/sessions/), scrubbed (Appendix B):
-the 388 sets of `base Project/`, and from `probe Project/` the three manual fade sets `au_xfade_b`,
-`au_fade_curve_2` and `au_fade_unw` (run its `make_signals.py` to write the test files they play).
+and were checked against all of them. Published in [`data/sessions/`](../data/sessions/).
 
 ## Notation
 
 **Excerpts.** Each XML block is copied from the test set named above it, re-indented with two spaces. Two
 shortenings: `...` stands for elements left out (named in a comment when it matters), and `<Tag>...</Tag>`
-is an element whose content is shown elsewhere or carries no music. Nothing else is changed. Excerpts match
-the published, scrubbed files (paths and file name dates differ from the lab copies); the two excerpts from
-probe sets (`pv_tempo_up`, `pv_ce_arr_neg`) come from unpublished sets.
+is an element whose content is shown elsewhere or carries no music. Nothing else is changed.
 
 **Paths** in the text are XML element paths, relative to `Ableton/LiveSet/` unless they start with `<Track>`,
 `<Clip>` or `<Device>` (the element the section is about). A **value** is the element's `Value` attribute:
