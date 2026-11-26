@@ -146,6 +146,17 @@ level, `260c` pan, `260c#1` second panner, `260a#3`, `485a`.
 - Follow main pan is also at `4856/485e#n` +0x0b.
 
 ## 9.7 Inserts and plugins
+> **Reading a plugin**
+> 1. **Find it.** Audio, aux and master: `2624/261c|261e|261d/261b/2627/2616#n/2615/2613/1038`; instrument:
+>    `2624/2621/2627/2616#n/2615/2613/1038` (no `261b`, 9.1). `#n` counts plugins, not slots: get the slot from
+>    the child position in `2627` (`2625` = empty).
+> 2. **Cut the blob.** `1038` +0x06 u32 = payload size - 0x0e. The plugin's state is +0x0e to the payload end:
+>    a header up to +0x42, then vendor data (layout below). Read it as a raw payload (1.3): the vendor bytes
+>    can look like child blocks (3 of 32 samples).
+> 3. **Name it.** Match the three 4CCs at +0x12 against the byte-reversed IDs in `1018/1017`; skip `Polyphonic`
+>    and the hidden HEAT in slot 10 (9.10).
+> 4. **See also** plugin automation `2616/2614` (10.2) and personal data in the state (E.3).
+
 **Slots `261b/2627`:** +0x02 u16 = 11, then **11 children, one per slot**: `2616` = plugin, `2625` = empty. The
 slot is the child position: 0..9 = inserts A..J, 10 = hidden (HEAT, 9.10).
 ```
@@ -176,7 +187,20 @@ against the reversed IDs in `1017`. Mono and stereo instances of one plugin have
 
 Other samples: Dyn3, Click II (`...sdk.megaclick`), Xpand!2 (`com.air.Xpand!2`).
 
-**State `1038`:** after the 4CCs, vendor data:
+**State `1038`** (all 32 samples):
+
+| offset | type | content |
+|---|---|---|
+| +0x02 | u8 | `01` |
+| +0x06 | u32 | payload size - 0x0e |
+| +0x0a | u32 **BE** | length of the first state chunk, counted from +0x0e; = payload size - 0x0e, except Click II and Xpand!2, which have further undecoded data after it |
+| +0x0e | i32 BE | `ffffffff` Avid, `00000000` FabFilter, `00000001` Kontakt (a version? *inferred*) |
+| +0x12 | 3 x 4CC | manufacturer, product, type (plain order) |
+| +0x1e | 4CC | chunk ID: `elck` (all Avid and Xpand!2), `FFPs`, `NiK8` |
+| +0x22 | 32 bytes | chunk name, zero-padded: `Complete Controls State`, `FabFilter Plugin State`, `plug settings` |
+| +0x42 | | vendor data |
+
+Vendor data:
 - Avid plugins: `Complete Controls State`, records `<t>_<4CC>`, 2 zero bytes, **big-endian** value: `d_` = f64,
   `l_` = i32 (`d_inpt` = -6.0). Values in real units (Hz, dB).
 - FabFilter (Pro-Q 3): `FabFilter Plugin State`, then `FFBS`, u32 1, u32 count (358), count x f32 LE (24 bands x

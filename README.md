@@ -46,9 +46,3 @@ endorsed by Avid. *Pro Tools* is a trademark of Avid Technology.
 | D | [Open questions](spec/D-open-questions.md) |unknown or partially understood sections | 
 | E | [Privacy considerations](spec/E-privacy.md) | MAC address, user paths, other identifying data; how to scrub | 
 | F | [Worked example](spec/F-walkthrough.md) | one session read byte by byte: header to mixer strip | 
-
-
----
-## Blockmap
-
-![Blockmap](./img/map.png)

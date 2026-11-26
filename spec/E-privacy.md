@@ -35,11 +35,23 @@ Absolute paths contain the Windows user name and the folder layout:
 | `0f3d/0f3c` | one record per volume used by the files, with its serial number |
 | `2067` | session folder and file name, the **save history** (one record per earlier Save As, with absolute paths), a per-save ID (Appendix B) |
 | `2058` | a path under the user's `Documents` folder |
-| `204b` | the bounce folder (`...\Documents\Pro Tools\Bounced Files\`) |
+| `204b` | the bounce folder (`...\Documents\Pro Tools\Bounced Files\`) and the last bounce file name; these can name another project's folder and file (*sampled*) |
 | `1028` | the path of the machine's `Last Used.pio` I/O settings in `AppData` |
 | `2624/261c/200b` | session folder path and volume serial, per audio track |
 | `2027/2064/1000`, `2027/2064/102a` | session paths and the volume serial |
 | `2426/2425` | the path of the session a clip group was made in (6.6) |
+
+**macOS** (*sampled*: one session saved by Pro Tools on macOS, not part of the corpus). The same blocks hold
+macOS paths, and some hold more than on Windows:
+- the **account name** as the component after `Users` (`1028`, `2058`, plugin settings paths below). A macOS
+  account name is often the person's full name;
+- the per-user **temporary folder** `/private/var/folders/<2 chars>/<random name>/`. Its name stays the same for
+  one user account on one machine, so it works like an ID. It is in `2027/2064/1000` and in
+  `2550/2551/255c/2064/1000` and `2587/2551/255c/2064/1000` (the path of a plugin's settings file, one record
+  per plugin window that was open when the session was saved);
+- **volume names** (`Macintosh HD`, external drives) and their mount paths (`/Volumes/<name>/` in `0f3c`). The
+  4 bytes that hold the volume serial on Windows hold a date on macOS (seconds since 1904, *inferred*: probably
+  the volume's creation date).
 
 ## E.3 Other identifying content
 - **Device names** of the audio interface in the I/O path list `1022` (`Analog 1-8`, `Microphone 1-2`, ...).
@@ -77,6 +89,9 @@ of the **same length** avoids this: then only bytes change, in place.
 
 In the corpus, the user name only occurs as a whole path component (u32 length + name, right after the component
 `Users`), the MAC only in `2600` and the UMIDs, and the volume serial only in `0f3c` and the path records of E.2.
+On macOS the patterns differ (*sampled*): the MAC inside each UMID is stored in reverse byte order, `2600`
+records can hold the MACs of several machines in more than one layout, and names are stored as decomposed
+Unicode (NFD), so a search for a name has to match that form.
 
 The published samples of Appendix C are scrubbed this way:
 
