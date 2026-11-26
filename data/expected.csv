@@ -1,0 +1,607 @@
+session,path,offset,type,value,note
+mx_vol_m6,2624/261c/261b/260d/260a,0x1c,i16,-60,volume static value: -6.0 dB
+mx_vol_m12,2624/261c/261b/260d/260a,0x1c,i16,-120,volume static value: -12.0 dB
+mx_vol_p6,2624/261c/261b/260d/260a,0x1c,i16,60,volume static value: +6.0 dB
+mx_vol_inf,2624/261c/261b/260d/260a,0x1c,i16,-1440,volume static value: -inf
+mx_master_vol,2624/261d/261b/260d/260a,0x1c,i16,-40,master volume static value: -4.0 dB
+mx_mute,2624/261c/261b/260d/260a#1,0x1c,i16,1,mute static value: on
+mx_solo,2624/261c/261b/102d,0x02,u8,1,soloed
+mx_trackdelay,2624/261c/261b,0x48,i32,100,track delay in samples
+au_mode,2624/261c/261b/102d,0x03,u8,0,TRK_A automation mode: off
+au_mode,2624/261c#1/261b/102d,0x03,u8,2,TRK_BBB: latch
+au_mode,2624/261c#2/261b/102d,0x03,u8,3,TRK_CCCCC: touch
+au_mode,2624/261c#3/261b/102d,0x03,u8,5,TRK_DD 1: touch/latch
+au_mode,2624/261c#4/261b/102d,0x03,u8,4,TRK_DD 2: write
+au_mode,2624/261c#5/261b/102d,0x03,u8,1,Audio 1: read
+au_mode,2624/261c#5/261b/102d,0x04,u8,1,Audio 1: trim on
+au_mode,2624/261c#6/261b/102d,0x03,u8,1,Audio 2: read
+mx_pan_l100,2624/261c/261b/260d/260c/260a,0x1c,i16,-100,panner p0 static value: <100
+mx_pan_r100,2624/261c/261b/260d/260c/260a,0x1c,i16,100,panner p0 static value: 100>
+mx_pan_l50,2624/261c/261b/260d/260c/260a,0x1c,i16,-50,panner p0 static value: <50
+mx_send_level,2624/261c/261b/260d#1/260a,0x1c,i16,-200,send A level: -20.0 dB
+mx_send_pre,2624/261c/261b/260d#1/1029,0x02,u8,0,send A pre-fader
+mx_send_mute,2624/261c/261b/260d#1/260a#1,0x1c,i16,1,send A mute: on
+s_48k_24,1028,0x04,u32,48000,sample rate (reference file)
+s_48k_24,2519,0x18,hex3,00 00 18,format: not float / not interleaved / 24-bit
+s_441k_24,1028,0x04,u32,44100,sample rate (reference file)
+s_441k_24,2519,0x18,hex3,00 00 18,format: not float / not interleaved / 24-bit
+s_441k_24_il,1028,0x04,u32,44100,sample rate (reference file)
+s_441k_24_il,2519,0x18,hex3,00 01 18,format: not float / interleaved / 24-bit
+s_96k_24,1028,0x04,u32,96000,sample rate
+s_96k_24,2519,0x18,hex3,00 00 18,format: not float / not interleaved / 24-bit
+s_start_01h,204d,0x2e,u32,108000,session start in frames (01:00:00:00 at 30 fps)
+s_start_10s,204d,0x2e,u32,300,session start in frames (00:00:10:00 at 30 fps)
+s_length_limit,204d,0x36,str,12:34:56:00,session length limit
+s_fps_25,204d,0x2a,u32,2,timecode rate: 25
+s_fps_2997df,204d,0x2a,u32,5,timecode rate: 29.97 drop
+s_tc_a,204d,0x2a,u32,9,timecode rate: 23.976
+s_tc_a,204d,0x32,u32,1,timecode 2 rate: 24
+s_tc_b,204d,0x2a,u32,3,timecode rate: 29.97
+s_tc_b,204d,0x32,u32,8,timecode 2 rate: 30 drop
+s_tc_c,204d,0x2a,u32,15,timecode rate: 47.952
+s_tc_c,204d,0x32,u32,16,timecode 2 rate: 48
+s_tc_d,204d,0x2a,u32,10,timecode rate: 50
+s_tc_d,204d,0x2e,u32,500,session start in frames (00:00:10:00 at 50 fps)
+s_tc_d,204d,0x32,u32,11,timecode 2 rate: 59.94
+s_tc_e,204d,0x2a,u32,12,timecode rate: 59.94 drop
+s_tc_e,204d,0x32,u32,14,timecode 2 rate: 60 drop
+s_tc_f,204d,0x2a,u32,17,timecode rate: 100
+s_tc_f,204d,0x32,u32,18,timecode 2 rate: 119.88
+s_tc_g,204d,0x2a,u32,19,timecode rate: 119.88 drop
+s_tc_g,204d,0x32,u32,20,timecode 2 rate: 120
+s_tc_h,204d,0x2a,u32,21,timecode rate: 120 drop
+s_tc_h,204d,0x13,u32,0,feet+frames rate: 23.976
+s_tc_timecode2,204d,0x32,u32,13,timecode 2 rate: 60
+s_tc_feetFrames,204d,0x13,u32,2,feet+frames rate: 25
+s_tc_drop_start,204d,0x2a,u32,5,timecode rate: 29.97 drop
+s_tc_drop_start,204d,0x2e,u32,107892,session start in frames (01:00:00;00 at 29.97 drop: real frame count)
+s_pullup,1028,0x68,u8,2,pull 4 % part: down
+s_pullup_b,1028,0x68,u8,1,pull 4 % part: up
+s_pullup_b,1028,0x08,u8,2,pull 0.1 % part: down
+s_pullup_c,1028,0x08,u8,1,pull 0.1 % part: up
+s_pandepth,1028,0x6e,u8,4,pan depth: -6.0 dB
+s_pandepth_25,1028,0x6e,u8,1,pan depth: -2.5 dB
+s_pandepth_45,1028,0x6e,u8,3,pan depth: -4.5 dB
+s_delaycomp_off,-,,,,Delay Compensation is a preference: not in the session
+s_info,2067,0x4f,str,INFO_1,Session Info value 1
+s_info,2067,0x77,str,INFO_5,Session Info value 5
+s_info_label,2067,0x18,str,LABEL_1,Session Info label 1
+ui_options,-,,,,Options toggles: a few bytes follow them but are not mapped to toggles (3.6)
+ui_editmode,2024,0x02,u8,3,edit mode: Grid
+ui_editmode,1040/103d,0x06,f64,480000,grid value in ticks: 1/8
+ui_editmode,1040/103d,0x16,u8,4,grid note value: 1/8
+ui_editmode,1040/103d,0x22,u8,20,swing %
+ui_editmode,1040/103d,0x32,u8,50,strength %
+noise_A,-,,,,noise baseline: Save As of a fresh session
+noise_B,-,,,,noise baseline: Save As without changes
+noise_C_from_A,-,,,,noise baseline: Save As without changes
+noise_Bb,-,,,,noise baseline: Save As without changes
+base,-,,,,reference file: the empty session most vectors start from
+base_resave,-,,,,noise baseline: base saved again without changes
+tr_utf8,2519/251a,0x04,str,TRK_Äö߀ ,track name in UTF-8 (U+07C0 and a trailing space)
+mk_utf8,2030/2077,0x08,str,MRK_Ü,marker name in UTF-8
+mk_utf8,2030/2077,0x5d,str,CMT_é€,marker comment in UTF-8 (3-byte sequence)
+af_utf8,1004/103a,0x23,str,SRC_ÄÖü.wav,file node name in UTF-8
+tr_color,2519/251a,0x40,i16,29,track colour: palette index (row 1 column 5)
+tr_color,2624/261c/200b/200a/2015,0x19,i16,29,track colour (track view copy)
+cl_colour,1054/1052/1050/104f,0x12,i16,51,clip colour: palette index (row 2 column 3)
+cl_colour_2,1054/1052/1050/104f,0x12,i16,95,clip colour: palette index (row 3 column 23)
+s_tempo_100,2028,0x3d,f64,100,tempo of event 0
+s_tempo_133,2028,0x3d,f64,133,tempo of event 0
+s_tempo_133-33,2028,0x3d,f64,133.33,tempo of event 0
+s_tempo_change,2028,0x0d,u32,2,tempo event count
+s_tempo_change,2028,0x70,u64,1000015360000,event 1 position: ZERO_TICKS + 15360000 (bar 5)
+s_tempo_change,2028,0x7a,f64,140,event 1 tempo
+s_tempo_ramp,2028,0x0d,u32,16,tempo event count: the ramp is stored as 14 steps between the two events
+s_tempo_ramp,2028,0x70,u64,1000008160000,event 1 position: first step after bar 3
+s_tempo_ramp,2028,0x3d0,f64,140,event 15 tempo
+s_meter_7_8,2029,0x1d,u32,7,meter event 0 numerator
+s_meter_7_8,2029,0x21,u32,8,meter event 0 denominator
+s_meter_change,2029,0x0d,u32,2,meter event count
+s_meter_change,2029,0x35,u64,1000007680000,event 1 position: ZERO_TICKS + 7680000 (bar 3)
+s_meter_change,2029,0x3d,u32,3,event 1 bar number
+s_meter_change,2029,0x41,u32,3,event 1 numerator
+s_meter_change,2029,0x45,u32,4,event 1 denominator
+s_keysig,2433/2432,0x0a,hex3,01 01 02,key signature D major: major / sharps / 2
+s_keysig_minor,2433/2432,0x0a,hex3,00 00 04,key signature 0 F minor: minor / flats / 4
+s_keysig_minor,2433/2432#1,0x02,u64,1000007680000,key signature 1 position: bar 3
+s_keysig_minor,2433/2432#1,0x0a,hex3,01 01 03,key signature 1 A major: major / sharps / 3
+cl_import,1004/103a,0x1f,str,SRC_QQ.wav,file 0 name (path tree node 1)
+cl_import,1004/1003/1001,0x02,u32,48000,file 0 sample rate
+cl_import,1004/1003/1001,0x07,u8,32,file 0 bit depth
+cl_import,1004/1003/1001,0x08,u64,240000,file 0 length in samples
+cl_import_2,1004/103a,0x4e,str,SRC_RR.wav,file 1 name (in a second folder)
+cl_import_2,1004/1003#1/1001,0x08,u64,276800,file 1 length in samples
+cl_import_2,262a/2629#1,0x02,u32,1,clip 1 (SRC_RR) -> file index 1
+cl_place_rr,1054/1052/1050#1/104f,0x04,u32,0,placement 1 -> clip 0 (SRC_QQ)
+cl_place_rr,1054/1052/1050#1/104f,0x09,u64,300000,placement 1 position
+cl_place_rr_3,1054/1052/1050#2/104f,0x04,u32,1,placement 2 -> clip 1 (SRC_RR)
+cl_place_rr_3,1054/1052/1050#2/104f,0x09,u64,592896,placement 2 position
+cl_stereo,1004/103a,0x23,str,TRK_ST-SigGen_01.L.wav,file 0: left channel (multi-mono)
+cl_stereo,1004/103a,0x46,str,TRK_ST-SigGen_01.R.wav,file 1: right channel
+cl_stereo,262a/2629#1,0x02,u32,1,clip 1 (.R) -> file 1
+cl_stereo,1054/1052#1/1050/104f,0x04,u32,1,channel lane 1 places clip 1 (.R)
+af_order,1004/103a,0x23,str,SRC_RR.wav,file 0 = the first import
+af_order,262a/2629,0x02,u32,1,clip 0 (SRC_QQ) -> file index 1
+af_third,1004/103a,0x51,str,SRC_SS.L.wav,file 2: left channel of the converted file
+af_third,1004/1003#2/1001,0x02,u32,48000,file 2 sample rate (converted from 44.1 kHz)
+af_third,1004/1003#2/1001,0x07,u8,32,file 2 bit depth (converted from 16-bit)
+af_third,1004/1003#2/1001,0x08,u64,96000,file 2 length in samples
+af_third,1054/1052/1050#3/104f,0x04,u32,2,placement 3 -> clip 2 (SRC_SS.L)
+af_third,1054/1052/1050#3/104f,0x09,u64,1000000,placement 3 position
+af_clear_unused,1004,0x02,u32,1,file count (SRC_RR removed)
+af_clear_unused,262a,0x02,u32,1,clip count
+ren/ren_base,1004/103a,0x23,str,SRC_ORIG.wav,file 0 name (reference file)
+ren/ren_base,262a/2629/2628,0x02,str,SRC_ORIG,clip 0 name
+ren/ren_clip_only,262a/2629/2628,0x02,str,CLP_X,clip name (the file keeps its name)
+ren/ren_clip_file,262a/2629/2628,0x02,str,CLP_Y,clip name
+ren/ren_clip_file,1004/103a,0x23,str,CLP_Y.wav,file name (renamed on disk too)
+cl_trim_start,262a/2629#1/2628,0x14,u16,1000,new subset clip SRC_QQ-01: offset
+cl_trim_start,262a/2629#1/2628,0x16,u24,239000,subset clip length (3-byte field)
+cl_trim_start,1054/1052/1050/104f,0x04,u32,1,placement -> clip 1
+cl_trim_start,1054/1052/1050/104f,0x09,u64,1000,placement position (moves with the trim)
+cl_trim_start_2000,262a/2629#2/2628,0x14,u16,2000,subset clip SRC_QQ-02: offset (SRC_QQ-01 is the cut-off head)
+cl_trim_start_2000,1054/1052/1050/104f,0x04,u32,2,placement -> clip 2
+cl_trim_start_2000,1054/1052/1050/104f,0x09,u64,2000,placement position
+cl_trim_end,262a/2629#1/2628,0x14,u32,239000,subset clip SRC_QQ-02: length (offset 0 has width 0)
+cl_trim_end,1054/1052/1050/104f,0x04,u32,1,placement -> clip 1
+cl_rename,262a/2629/2628,0x02,str,CLIP_ZZZZZ,clip name
+cl_rating,262a/2629/2628,0x3c,u8,3,rating (K+0x20)
+cl_two,1054/1052/1050#1/104f,0x09,u64,250000,second placement of clip 0
+cl_gain_m6,262a/2629#1/2628,0x48,u32,1,placed clip SRC_QQ-01 -> 2637 entry 1 (K+0x21)
+cl_gain_m6,2637,0x3e,f32,-5.950005,entry 1 static clip gain in dB (as dragged)
+cl_gain_m12,262a/2629#1/2628,0x48,u32,1,placed clip -> 2637 entry 1
+cl_gain_m12,2637,0x3e,f32,-11.987482,entry 1 static clip gain in dB
+cl_gain_p6,262a/2629#1/2628,0x48,u32,0,placed clip -> 2637 entry 0
+cl_gain_p6,2637,0x20,f32,6.0312557,entry 0 static clip gain in dB
+cl_gain_two,1054/1052/1050#1/104f,0x04,u32,1,second placement -> new clip 1 (the first keeps clip 0)
+cl_gain_two,262a/2629#1/2628,0x48,u32,1,clip 1 -> 2637 entry 1
+cl_gain_two,2637,0x3e,f32,-6.0249996,entry 1 static clip gain in dB
+cl_gainline,262a/2629#1/2628,0x48,u32,0,placed clip -> 2637 entry 0
+cl_gainline,2637,0x16,u16,2,entry 0: breakpoint count
+cl_gainline,2637,0x24,u32,57856,breakpoint 0 position (source-relative)
+cl_gainline,2637,0x2c,u32,179456,breakpoint 1 position (source-relative)
+cl_gainline,2637,0x30,f32,-11.999994,breakpoint 1 value in dB
+cl_gainline_trim,262a/2629#1/2628,0x14,u16,24064,clip offset after the trim (the gain line stays source-relative)
+cl_gainline_trim,1054/1052/1050/104f,0x09,u64,100352,placement position
+cfx_gain,4400,0x115,f64,0.4166666666666667,Input Trim normalised: -6 dB on a linear +-36 dB range
+cfx_gain,4400,0x2b9,f64,0.38333333344043546,EQ Low-Mid Gain normalised: -5.6 dB on a linear +-24 dB range
+cfx_bypass,1054/1052/1050,0x03,u8,0,clip effects bypassed (on the placement)
+cl_audiosuite,1004/103a,0x3a,str,SRC_QQ-Reverse_01.wav,the rendered file (file 1)
+cl_audiosuite,262a/2629#2/2628,0x02,str,SRC_QQ-Reverse_01-01,clip 2 on the rendered file
+cl_audiosuite,1054/1052/1050/104f,0x04,u32,2,placement -> clip 2
+cl_51_place_b,1004/1003#6/1001,0x06,u8,6,file 6 SRC_51.wav: one interleaved file with 6 channels
+cl_51_place_b,262a/2629,0x06,u32,0,clip 0 SRC_51.A1: channel 0 of file 6
+cl_51_place_b,262a/2629#5,0x06,u32,5,clip 5 SRC_51.A6: channel 5
+cl_51_place_b,1054/1052#5/1050#1/104f,0x04,u32,5,channel lane 5 (LFE) places clip 5 at 240000
+cl_51_place_b,1054/1052#5/1050#1/104f,0x09,u64,240000,its position
+el_tce,262a/2629#1/2628/2636,0x1c,u32,2,warp points
+el_tce,262a/2629#1/2628/2636,0x34,u32,240000,point 1 source position (clip end)
+el_tce,262a/2629#1/2628/2636,0x38,u32,480000,point 1 warped position: 200 %
+el_warp_1,262a/2629#1/2628/2636,0x1c,u32,3,warp points (one marker)
+el_warp_1,262a/2629#1/2628/2636,0x34,u32,120000,marker source position
+el_warp_2,262a/2629#1/2628/2636,0x38,u32,150528,marker warped position after the drag
+el_warp_3,262a/2629#1/2628/2636,0x1c,u32,4,warp points (two markers)
+el_warp_3,262a/2629#1/2628/2636,0x40,u32,199936,second marker source position (aimed at 200000)
+el_warp_off,262a/2629#1/2628/2636,0x24,u32,24064,source offset (= clip offset)
+el_warp_off,262a/2629#1/2628/2636,0x38,u32,124064,marker warped position + source offset
+cg_group,262c/262b/2628,0x02,str,TRK_A.grp,clip group name
+cg_group,262c/262b/2628,0x19,u24,490000,group span in samples (3-byte field)
+cg_rename,262c/262b/2628,0x02,str,GRP_CL,clip group name
+cg_rename,2424/2423,0x06,str,GRP_CL,clip group name (second copy)
+cg_move,1054/1052/1050/104f,0x09,u64,100000,group placement position
+tr_freeze,1004/103a,0x55,str,SRC_QQ-FZ.wav,rendered file in Rendered Files
+tr_freeze,2632,0x02,u32,1,freeze renders
+tr_freeze,2519/251a,0x24,u8,1,track frozen (251a N+0x17)
+cl_place_0,1054/1052/1050/104f,0x04,u32,0,placement -> clip 0
+cl_place_0,1054/1052/1050/104f,0x09,u64,0,position
+cl_place_0,1054/1052/1050/104f,0x11,u8,3,kind: clip
+cl_place_123456,1054/1052/1050/104f,0x09,u64,123456,position
+cl_place_far,1054/1052/1050/104f,0x09,u64,300000000,position (beyond 24 bits)
+cl_mute,1054/1052/1050/104f,0x02,u8,1,clip muted (on the placement)
+cl_mute_two,1054/1052/1050#1/104f,0x02,u8,1,second placement muted
+cl_lock_edit,1054/1052/1050/104f,0x03,u8,1,edit lock
+cl_lock_edit,1054/1052/1050/104f,0x20,u8,1,(edit lock also sets the time lock byte)
+cl_lock_time,1054/1052/1050/104f,0x20,u8,1,time lock
+cl_gain_bypass,1054/1052/1050/104f,0x21,u8,1,clip gain bypassed
+cl_playlist,1015/1014,0x02,str,TRK_A.01,new active playlist (listed first)
+cl_playlist,1015/1014#1,0x02,str,TRK_A,the old playlist becomes an alternate
+cl_playlist,2519/251a,0x04,str,TRK_A.01,the track takes the active playlist's name
+pls_dup,1015/1014#1,0x02,str,SRC_QQ,the alternate playlist (renamed by Pro Tools)
+pls_dup,1054/1052/1050/104f,0x09,u64,100000,the moved clip on the active playlist's lane
+pls_switch,1015/1014,0x02,str,SRC_QQ,active playlist
+pls_switch,2519/251a,0x04,str,SRC_QQ,track name follows the active playlist
+pls_rename,1015/1014,0x02,str,PLS_X,active playlist name
+pls_rename,2519/251a,0x04,str,PLS_X,track name follows
+pls_comp,1054/1052/1050/104f,0x04,u32,1,comp placement -> new subset clip 1
+pls_comp,1054/1052/1050/104f,0x12,i16,1,comp: clip colour 1 on the copy
+pls_comp,1054/1052#1/1050/104f,0x12,i16,1,comp: clip colour 1 on the source
+tr_stereo_mono,1015/1014#1,0x02,str,TRK_M,the new mono track's playlist
+tr_stereo_mono,1015/1014#1,0x0b,u8,0,TRK_M playlist: mono
+cl_ticks_place,1054/1052/1050/104f,0x09,hex8,00 40 1a d5 e8 00 00 40,position in ticks: 0x40 flag + ZERO_TICKS + 7680000 (bar 3)
+cl_ticks_tempo,2028,0x3d,f64,100,tempo changed; the placement keeps its tick position
+cl_fadein,1054/1052/1050/104f,0x11,u8,1,placement 0 is now the fade (kind 1)
+cl_fadein,2630/262f,0x0a,u16,4800,fade length (pre-anchor width 0)
+cl_fadein,2630/262f,0x0c,u8,3,type: fade-in
+cl_fadeout,1054/1052/1050#1/104f,0x09,u64,240000,fade anchor = clip end
+cl_fadeout,2630/262f,0x0a,u16,4800,pre-anchor = length
+cl_fadeout,2630/262f,0x0c,u16,4800,length
+cl_fadeout,2630/262f,0x0e,u8,2,type: fade-out
+cl_fadeboth,1054/1052/1050#2/104f,0x04,u32,1,fade-out placement -> fade record 1
+cl_fadeboth,2630/262f#1,0x0e,u8,2,record 1 type: fade-out
+cl_fadein_9600,2630/262f,0x0a,u16,9600,fade length
+cl_fadein_9600_equalPower,2630/262f,0x0d,u8,1,slope: equal power
+cl_fadein_shape,2630/262f,0x12,hex3,01 00 00,fade-in shape: S-curve
+cl_two_fade2,1054/1052/1050#1/104f,0x11,u8,1,fade placement on the second clip
+cl_xfade,1054/1052/1050#1/104f,0x09,u64,235200,crossfade anchor = start of the incoming clip
+cl_xfade,2630/262f,0x0a,u16,2048,length (pre-anchor 0: starts at the cut)
+cl_xfade,2630/262f,0x0c,u8,1,type: crossfade
+cl_stereo_fade,1054/1052#1/1050/104f,0x11,u8,1,a fade on the second lane too
+cl_stereo_fade,2630/262f#1,0x0a,u16,9600,its fade record
+fd_in_long,2630/262f,0x07,u8,0x30,widths: 3-byte length
+fd_in_long,2630/262f,0x0a,u24,100000,fade length
+fd_in_123456,1054/1052/1050/104f,0x11,u8,1,fade placement
+fd_out_123456,1054/1052/1050#1/104f,0x09,u64,363456,anchor = clip end
+fd_out_123456,2630/262f,0x0a,u16,9600,pre-anchor
+fd_ticks,1054/1052/1050/104f,0x11,u8,1,fade placement on the tick-based track (anchor in ticks)
+fd_ticks,2630/262f,0x0a,u16,9600,length stays in samples
+fd_in_std,-,,,,OK without a change writes nothing (only the clip stamp changes)
+un_fade_undo,-,,,,an undone change leaves no trace
+fd_in_scurve,2630/262f,0x12,hex3,01 00 00,shape: S-curve
+fd_in_power,2630/262f,0x0d,u8,1,slope: equal power
+fd_in_power_b,2630/262f,0x0d,u8,1,slope: equal power
+fd_in_scurve_power,2630/262f,0x0d,u8,1,slope: equal power
+fd_in_scurve_power,2630/262f,0x12,hex3,01 00 00,shape: S-curve
+fd_in_preset1,2630/262f,0x12,hex3,02 fd ff,preset: param entry - 4 = -3
+fd_in_preset1,2630/262f,0x15,hex3,02 03 00,second slot: 4 - entry = 3
+fd_in_preset2,2630/262f,0x12,hex3,02 fe ff,preset entry 2
+fd_in_preset3,2630/262f,0x12,hex3,02 ff ff,preset entry 3
+fd_in_preset4,2630/262f,0x12,hex3,02 00 00,preset entry 4 (linear)
+fd_in_preset6_b,2630/262f,0x12,hex3,02 02 00,preset entry 6
+fd_in_preset6_b,2630/262f,0x15,hex3,02 fe ff,second slot
+fd_in_std_drag_max,2630/262f,0x13,i16,-32768,curve amount: fully left
+fd_in_std_drag_mid,2630/262f,0x13,i16,-3537,curve amount: about halfway left
+fd_in_std_drag_right,2630/262f,0x13,i16,32767,curve amount: fully right
+fd_in_scurve_drag,2630/262f,0x13,i16,-32768,S-curve amount: fully left
+fd_curve_l_small,2630/262f,0x13,i16,-917,curve amount
+fd_curve_l_mid,2630/262f,0x13,i16,-4454,curve amount
+fd_curve_l_far,2630/262f,0x13,i16,-7729,curve amount
+fd_curve_r_mid,2630/262f,0x13,i16,5519,curve amount
+fd_curve_s_mid,2630/262f,0x13,i16,4585,S-curve amount
+fd_out_scurve,2630/262f,0x1a,hex3,01 00 00,fade-out shape: S-curve
+fd_out_preset2,2630/262f,0x1a,hex3,02 ff ff,fade-out preset entry 3
+fd_out_drag,2630/262f,0x1b,i16,-32768,fade-out curve amount: fully left
+fd_out_curve,2630/262f,0x1b,i16,-3817,fade-out curve amount
+fd_x_centred,2630/262f,0x0a,u16,2400,pre-anchor: half the length (centred)
+fd_x_centred,2630/262f,0x0c,u16,4800,length
+fd_x_centred,2630/262f,0x0e,u8,1,type: crossfade
+fd_x_scurve,2630/262f,0x18,hex3,01 00 00,outgoing shape: S-curve
+fd_x_scurve,2630/262f,0x1f,hex3,01 00 00,incoming shape: S-curve
+fd_x_power,2630/262f,0x0d,u8,1,slope: equal power
+fd_x_unlinked,2630/262f,0x0d,u8,3,slope: none (unlinked)
+fd_x_unlinked,2630/262f,0x18,hex3,01 00 00,outgoing: S-curve
+fd_x_unlinked_in,2630/262f,0x0d,u8,3,slope: none
+fd_x_unlinked_in,2630/262f,0x1f,hex3,01 00 00,incoming: S-curve
+fd_x_presets,2630/262f,0x18,hex3,02 02 00,outgoing: preset entry 6
+fd_x_presets,2630/262f,0x1f,hex3,02 ff ff,incoming: preset entry 3
+cl_loop,1054/1052/1050/104f,0x15,u8,1,placement looped
+cl_loop,1054/1052/1050/104f/242b,0x02,u16,2,loop mode: number of loops
+cl_loop,1054/1052/1050/104f/242b,0x1d,u32,3,number of loops
+cl_loop_len,1054/1052/1050/104f/242b,0x02,u16,1,loop mode: loop length
+cl_loop_len,1054/1052/1050/104f/242b,0x05,u32,600000,total loop length in samples
+cl_loop_until,1054/1052/1050/104f/242b,0x02,u16,1,"loop until end: stored as mode 1, length resolved"
+cl_loop_until,1054/1052/1050/104f/242b,0x05,u32,28800000,resolved loop length (to the end of the session)
+cl_loop_xfade_b,1054/1052/1050/104f/242b,0x31,u8,1,loop crossfade on
+cl_loop_xfade_b,1054/1052/1050/104f/242b,0x36,u16,1,crossfade placement: centred
+cl_loop_xfade_b,1054/1052/1050/104f/242b,0x38,u32,25,crossfade length in ms
+cl_loop_xfade_b,2630/262f,0x0c,u16,1200,loop crossfade record: length 25 ms (referenced by no fade object)
+cl_loop_xfade_pre,1054/1052/1050/104f/242b,0x36,u16,2,crossfade placement: pre-slice
+cl_loop_xfade_pre,2630/262f,0x0a,u16,1200,pre-anchor: the whole crossfade before the boundary
+cl_loop_xfade_post,1054/1052/1050/104f/242b,0x36,u16,3,crossfade placement: post-slice
+cl_loop_xfade_post,2630/262f,0x07,u8,0x20,widths: pre-anchor 0 (the crossfade starts at the boundary)
+cl_loop_xfade_two,1054/1052/1050#1/104f/242b,0x38,u32,10,the copy's crossfade length in ms
+cl_loop_xfade_two,1054/1052/1050#1/104f/242b,0x32,u8,1,the copy's crossfade record: 2630 entry 1
+cl_loop_xfade_two,2630/262f#1,0x0b,u16,480,record 1 length: 10 ms
+cl_loop_fade,1054/1052/1050/104f,0x11,u8,1,the fade-in is an ordinary fade placement
+cl_loop_fade,2630/262f#1,0x0a,u16,4615,fade-in length
+cl_loop_fade,2630/262f#1,0x0c,u8,3,type: fade-in
+vd_track_b,1006/1005,0x06,f64,60,video file frame rate
+vd_track_b,1006/1005,0x0e,u32,600,video length in frames (10 s)
+vd_track_b,1006/1005,0x1e,u16,720,height in pixels
+vd_track_b,1006/1005,0x20,u16,1280,width in pixels
+vd_track_b,1055/1053/1051/104f,0x09,hex8,e1 16 00 00 00 00 00 10,video clip position: frame 5857 with the video flag 0x10 in the top byte
+vd_track_b,1055/1053/1051/104f,0x11,u8,3,kind: clip
+vd_track_b,2032/270a,0x22,u8,0x16,session video format: 1280 x 720 at 60
+vd_syncoffset,-,,,,the video sync offset is not stored in the session
+vd_engine_off,-,,,,checks that 2032/270a +0x4d is set without a video in this run: not session data (Appendix B)
+ui_scroll,-,,,,UI state (Appendix B)
+ui_zoom,-,,,,UI state (Appendix B)
+ui_select,-,,,,UI state (Appendix B)
+ui_window,-,,,,UI state (Appendix B)
+ui_window2,-,,,,UI state (Appendix B)
+ui_trackselect,-,,,,UI state (Appendix B)
+EXAMPLE/EXAMPLE,-,,,,reference file: an empty session with default settings
+EXAMPLE/ex_minimal,262a/2629#1/2628,0x18,u16,4800,subset clip offset (0.1 s)
+EXAMPLE/ex_minimal,262a/2629#1/2628,0x1a,u24,91200,subset clip length
+EXAMPLE/ex_minimal,1054/1052/1050/104f,0x04,u32,1,placement -> clip 1
+EXAMPLE/ex_minimal,1054/1052/1050/104f,0x09,u64,48000,placement position (1 s)
+EXAMPLE/ex_minimal,2030/2077,0x17,u64,48000,marker start
+EXAMPLE/ex_minimal,2624/261c/261b/260d/260a,0x1c,i16,-60,volume: -6.0 dB
+EXAMPLE/ex_minimal,2024,0x02,u8,3,edit mode: Grid
+mk_1,2030,0x02,u32,1,memory location count
+mk_1,2030/2077,0x05,u8,9,kind: marker
+mk_1,2030/2077,0x08,str,MRK_A,name
+mk_1,2030/2077,0x11,u64,48000,start in samples
+mk_2,2030/2077#1,0x08,str,MRK_BBB,second marker name
+mk_2,2030/2077#1,0x13,u64,96000,second marker start
+mk_range,2030/2077,0x05,u8,0x0a,kind: selection
+mk_range,2030/2077,0x11,u64,48000,start
+mk_range,2030/2077,0x19,u64,96000,end
+mk_far,2030/2077,0x11,u64,300941312,start (beyond 24 bits)
+mk_bbt,2030/2077,0x04,u8,1,flags: reference Bar|Beat (0x02 cleared)
+mk_bbt,2030/2077,0x11,hex8,00 5c c2 d4 e8 00 00 40,start in ticks with the 0x40 flag
+mk_bbt,2030/2077,0xc1,u32,1,reference kind after the last child: Bar|Beat
+mk_color,2030/2077/4826,0x04,hex5,66 00 00 00 ff,colour R 00 G 00 B
+mk_comment,2030/2077,0x5c,hex11,07 00 00 00 43 4d 54 5f 5a 00 00,"comment as stored: length 7, CMT_Z and two zero bytes"
+mk_ruler2,2030/2077,0xc5,u32,1,ruler: Markers 2
+mk_zoom,2030/2077,0x04,u8,0x43,flags: zoom settings stored (0x40)
+mk_zoom,2030/2077,0x21,f64,2048,zoom setting
+mk_trackvis,2030/2077,0x04,u8,0x07,flags: track visibility stored (0x04)
+mk_none,2030/2077,0x05,u8,8,kind: none (no time)
+mk_none,2030/2077,0x21,f64,8192,zoom setting
+mk_track,2030/2077,0x05,u8,1,kind: track marker
+mk_track,2030/2077,0x08,str,Location 1,default name
+mk_track,2030/2077,0xc7,u32,2,reference kind after the last child: track marker
+mk_track_b,2030/2077,0x11,u64,860160,start
+mk_track_b,2030/2077,0xbf,u32,1,track display index: TRK_BBB is row 1
+mk_track_b_reorder,2030/2077,0xbf,u32,0,display index after the reorder
+tr_marker_target,201f,0x32,u32,5,marker target: the Markers ruler
+tr_marker_target,2624/261c#1/200b/200a/2015,0x4d,u8,0,TRK_BBB no longer the target
+tr_mono_1,2519,0x10,u32,1,track count
+tr_mono_1,2519,0x16,str,TRK_A,track 0 name
+tr_mono_2,2519,0x10,u32,2,track count
+tr_mono_2,2519,0x36,str,TRK_BBB,track 1 name
+tr_mono_2,2519,0x53,u16,2,track 1 visible row
+tr_mono_3,2519,0x10,u32,3,track count
+tr_mono_3,2519,0x58,str,TRK_CCCCC,track 2 name
+tr_rename,2519,0x16,str,TRK_QQQQQQQ,track name
+tr_rename,2519/251a,0x04,str,TRK_QQQQQQQ,track name (track details)
+tr_reorder,2519,0x16,str,TRK_BBB,track 0 is now TRK_BBB
+tr_reorder,2519,0x38,str,TRK_A,track 1 is now TRK_A
+tr_delete_mid,2519,0x10,u32,2,track count
+tr_delete_mid,2519,0x36,str,TRK_CCCCC,track 1 is now TRK_CCCCC
+tr_stereo_1,2519,0x16,str,TRK_ST,track name
+tr_stereo_1,2519,0x20,u8,1,channel format: stereo
+tr_51,2519,0x20,u8,6,channel format: 5.1
+tr_aux_1,2519,0x14,u16,2,kind: aux input
+tr_master_1,2519,0x14,u16,5,kind: master
+tr_midi_1,2519,0x14,u16,1,kind: MIDI
+tr_inst_1,2519,0x14,u16,7,kind: instrument
+tr_folder_1,2519,0x14,u16,2,routing folder FLD_A: kind aux
+tr_folder_1,210c,0x02,u32,1,folder count
+tr_folder_1,210c,0x17,u32,1,member count
+fo_basic,2519,0x36,u16,11,track 1: basic folder
+fo_basic,210c,0x02,u32,1,folder count
+fo_two,210c,0x17,u32,2,member count
+fo_nested,210c,0x02,u32,2,folder count (nested)
+fo_nested,2519,0x34,u16,11,track 1 FLD_B: basic folder
+fo_nested,2519,0x36,str,FLD_B,its name
+fo_closed,2519,0x73,u16,0,TRK_A visible row 0: inside a collapsed folder
+fo_closed,2624/263b/4701/200a/2015,0x05,u8,1,folder collapsed
+tr_comment,2624/261c/200b/200a/2015,0x0a,str,CMT_QQQ,track comment
+tr_hide,2519,0x53,u16,0,TRK_BBB visible row 0: hidden
+mx_inactive,2519/251a,0x3c,u8,0,track inactive (251a N+0x2f)
+mx_inactive,2624/261c/261b,0x05,u8,0,strip inactive
+tr_timebase_ticks,1054/1052,0x0f,u8,2,lane timebase: ticks
+tr_flags,2624/261c/200b/200a/2015,0x04,u8,1,TRK_A record-armed
+tr_flags,2624/261c#1,0x12,u8,1,TRK_BBB input monitor on
+tr_flags,2624/261c#2/261b/260d/260a#1,0x1c,i16,1,TRK_CCCCC muted
+mx_solo_safe,2624/261c/200b/200a,0x02,u8,1,solo safe
+mx_solo_safe_b,2624/261c#1/200b/200a,0x02,u8,1,TRK_BBB solo safe
+vc_1,2519,0x56,u16,9,track 2 kind: VCA master
+au_vol_1pt,2624/261c/261b/260d/260a,0x12,u16,1,volume breakpoints
+au_vol_1pt,2624/261c/261b/260d/260a,0x1e,u32,48000,breakpoint 0 position
+au_vol_1pt,2624/261c/261b/260d/260a,0x22,i16,-60,breakpoint 0 value: -6.0 dB
+au_vol_1pt_val,2624/261c/261b/260d/260a,0x22,i16,-120,breakpoint 0 value: -12.0 dB
+au_vol_1pt_pos,2624/261c/261b/260d/260a,0x1e,u32,96000,breakpoint 0 position
+au_vol_2pt,2624/261c/261b/260d/260a,0x12,u16,2,volume breakpoints
+au_vol_2pt,2624/261c/261b/260d/260a,0x24,u32,96000,breakpoint 1 position
+au_vol_3pt,2624/261c/261b/260d/260a,0x12,u16,3,volume breakpoints
+au_vol_3pt,2624/261c/261b/260d/260a,0x2a,u32,144000,breakpoint 2 position
+au_vol_3pt,2624/261c/261b/260d/260a,0x2e,i16,-1440,breakpoint 2 value: -inf
+au_vol_p6,2624/261c/261b/260d/260a,0x22,i16,60,breakpoint 0 value: +6.0 dB
+au_vol_far,2624/261c/261b/260d/260a,0x1e,u32,300000000,breakpoint 0 position (beyond 24 bits)
+au_vol_ticks,2624/261c/261b/260d/260a,0x1e,u32,7690240,breakpoint position in ticks
+au_pan_1pt,2624/261c/261b/260d/260c/260a,0x1e,u32,48000,pan p0 breakpoint position
+au_pan_1pt,2624/261c/261b/260d/260c/260a,0x22,i16,-100,breakpoint value: <100
+au_pan_st,2624/261c/261b/260d/260c#1/260a,0x12,u16,1,right channel pan: one breakpoint
+au_pan_st,2624/261c/261b/260d/260c#1/260a,0x22,i16,50,breakpoint value: 50>
+au_mute_1pt,2624/261c/261b/260d/260a#1,0x1e,u32,48000,mute breakpoint position
+au_mute_1pt,2624/261c/261b/260d/260a#1,0x22,i16,1,breakpoint value: muted
+au_send,2624/261e/261b/260d/260a,0x22,i16,-200,AUX_A volume breakpoint: -20.0 dB
+au_send,2624/261c/261b/260d#1/260a,0x1e,u32,95999,send A level breakpoint position
+au_send,2624/261c/261b/260d#1/260a,0x22,i16,-120,send A level breakpoint: -12.0 dB
+au_send_mute,2624/261c/261b/260d#1/260a#1,0x22,i16,1,send A mute breakpoint: muted
+au_send_mute,2624/261c/261b/260d#1/260a#1,0x1e,u32,96006,its position
+au_trim,2624/261c/261b/260d/260a#3,0x1e,u32,95999,volume trim breakpoint position
+au_trim,2624/261c/261b/260d/260a#3,0x22,i16,-30,trim breakpoint: -3.0 dB
+au_plugin,2624/261c/261b/2627/2616/2614,0x02,u8,1,automated plugin parameters
+au_plugin,2624/261c/261b/2627/2616/2614/260f,0x03,str,Input Level,parameter name
+au_plugin,2624/261c/261b/2627/2616/2614/260f/260b,0x20,u32,96000,breakpoint position
+au_plugin,2624/261c/261b/2627/2616/2614/260f/260b,0x24,i32,84468827,breakpoint value: normalised i32 ((v + 2^30) / 2^31 = 0.539: about -6 dB)
+au_plugin_vals,2624/261c/261b/2627/2616/2614/260f#1,0x03,str,Low Band Freq,second automated parameter
+au_plugin_vals,2624/261c/261b/2627/2616/2614/260f#1/260b,0x24,i32,-1073741824,breakpoint at the minimum (20 Hz)
+au_plugin_vals,2624/261c/261b/2627/2616/2614/260f#1/260b,0x34,i32,1073741823,breakpoint at the maximum (500 Hz)
+au_plugin_freq,2624/261c/261b/2627/2616/2614/260f,0x03,str,Mid Band Freq,parameter name
+au_plugin_freq,2624/261c/261b/2627/2616/2614/260f/260b,0x2c,i32,2213949,breakpoint value: 1000 Hz on the log taper 125 x 64^n
+mx_pan_51_auto,2624/261c#4/261b/260d/260c/260a#3,0x22,i16,50,track 5 front divergence breakpoint: 50 %
+mx_pan_712_snap,2624/261c/261b/260d/260c/260a#13,0x12,u16,2,speaker snap breakpoints
+mx_pan_712_snap,2624/261c/261b/260d/260c/260a#13,0x28,i16,1,breakpoint 1: snap on
+md_clip,2000,0x02,u32,1,note chunk count
+md_clip,2634/2633/2628,0x02,str,MID_A-01,MIDI clip name
+md_clip,1058/1057/1056/104f,0x09,hex8,00 10 a5 d4 e8 00 00 40,placement at ZERO_TICKS with the 0x40 flag (bar 1)
+md_1note,2000,0x1d,u32,1,note count
+md_1note,2000,0x21,u56,1000000960000,note position: ZERO_TICKS + 960000 (beat 2; 0x40 flag in the top byte)
+md_1note,2000,0x29,u8,60,pitch C3
+md_1note,2000,0x2a,u56,960000,length: a quarter note
+md_1note,2000,0x32,u8,100,velocity
+md_note_pitch,2000,0x29,u8,62,pitch D3
+md_note_vel,2000,0x32,u8,64,velocity
+md_note_len,2000,0x2a,u56,480000,length: an eighth note
+md_2notes,2000,0x1d,u32,2,note count
+md_2notes,2000,0x44,u56,1000007680000,note 1 position: bar 3
+md_2notes,2000,0x4c,u8,64,note 1 pitch E3
+md_2notes,2000,0x4d,u56,480000,note 1 length
+md_cc,2000,0x8c,u8,2,controller kind: control change
+md_cc,2000,0x8d,u8,1,controller number: CC1
+md_cc,2000,0xa7,i32,32,event 0 value
+md_cc,2000,0xab,u56,1000002880000,event 1 position (1|4|000)
+md_cc,2000,0xb3,i32,96,event 1 value
+md_pitchbend,2000,0x8c,u8,1,controller kind: pitch bend
+md_pitchbend,2000,0xa7,i32,8191,pitch bend value: maximum
+md_program,2000,0x8c,u8,3,controller kind: program change
+md_program,2000,0xa7,hex4,0a 00 c0 00,program 10 (read bytewise)
+md_program_bank,2000,0xa7,hex4,7f 00 c0 00,program 127
+md_program.mid,-,,,,not a session: a MIDI export (holds program byte 10)
+md_rtp,2634/2633,0x02,u32,1,placed clip -> chunk 1 (the rendered notes)
+md_rtp,2000,0xc4,u8,72,rendered note pitch: transposed +12
+md_rtp,2000,0xc5,u56,1440000,rendered note length: + an eighth note
+md_rtp_transpose,2000,0xc4,u8,65,rendered note pitch: +5
+md_rtp_dur,2000,0x2a,u56,1200000,rendered note in chunk 0 (the placed clip points there): + a sixteenth note
+md_rtp_write,1058/1057/1056/104f,0x04,u32,2,placement -> the consolidated clip 2
+md_rtp_write,2634/2633#2,0x02,u32,0,clip 2 -> chunk 0
+md_rtp_write,2000,0x29,u8,72,chunk 0 note: the properties baked in
+md_vol,2624/2620/2611/2036 raw,0x02,u8,90,MIDI volume (90 = 0x5a: read the raw payload)
+md_vol,2624/2620/2611/2036 raw,0x0a,u8,32,MIDI pan <32 (64 = centre)
+md_offset,2624/2620,0x0f,i32,1000,MIDI track offset in samples
+md_route,-,,,,output to an external MIDI port is not decoded (9.9)
+mx_pan_st,2624/261c/261b/260d/260c/260a,0x1c,i16,-50,left channel pan p0: <50
+mx_pan_st,2624/261c/261b/260d/260c#1/260a,0x1c,i16,30,right channel pan p0: 30>
+mx_pan_st_link,2624/261c/261b/260d/1029,0x47,u8,1,stereo pan knobs linked (setting only in 1029)
+mx_pan_51_5,2624/261c/261b/260d/260c/260a,0x1c,i16,-100,track 1 front X: left
+mx_pan_51_5,2624/261c#2/261b/260d/260c/260a#2,0x1c,i16,-100,track 3 Y: rear
+mx_pan_51_5,2624/261c#3/261b/260d/260c/260a,0x1c,i16,100,track 4 front X: right
+mx_pan_51_5,2624/261c#4/261b/260d/260c/260a#3,0x1c,i16,22,track 5 front divergence %
+mx_pan_51_5,2624/261c#4/261b/260d/260c/260a#4,0x1c,i16,44,track 5 rear divergence %
+mx_pan_51_5,2624/261c#4/261b/260d/260c/260a#5,0x1c,i16,77,track 5 front/rear divergence %
+mx_pan_51_5,2624/261c#4/261b/260d/260c/260a#6,0x1c,i16,50,track 5 centre %
+mx_pan_51_5,2624/261c#4/261b/260d/260a#2,0x1c,i16,120,track 5 LFE level: +12.0 dB
+mx_pan_51_5,2624/261c#4/261b/260d/1029,0x105,u8,0,track 5 front/rear unlinked
+mx_pan_51_5,2624/261c#4/261b/260d/260e,0x26,str,5.1,output bus name
+mx_pan_51_b,2624/261c/261b/260d/1029,0x105,u8,0,track 1 front/rear unlinked
+mx_pan_51_b,2624/261c#1/261b/102d,0x02,u8,1,track 2 soloed
+mx_pan_51_b,2624/261c#2/261b/260d/260a#1,0x1c,i16,1,track 3 muted
+mx_pan_51_b,2624/261c#4/261b/260d/260c/260a,0x1c,i16,-30,track 5 front X
+mx_pan_51_b,2624/261c#4/261b/260d/260c/260a#1,0x1c,i16,60,track 5 rear X
+mx_pan_51_b,2624/261c#4/261b/260d/260c/260a#2,0x1c,i16,0,track 5 Y (front/rear) 0
+mx_pan_712,2624/261c/261b/260d/260e,0x26,str,7.1.2,output bus name
+mx_pan_712,2624/261c#1/261b/260d/260c/260a#8,0x1c,i16,50,track 2 height %
+mx_pan_712,2624/261c#2/261b/260d/260c/260a#9,0x1c,i16,30,track 3 size %
+mx_pan_712,2624/261c#3/261b/260d/260c/260a#7,0x1c,i16,40,track 4 side %
+mx_pan_712,2624/261c#4/261b/260d/260c/260a#11,0x1c,i16,1,track 5 height mode: Wedge
+mx_pan_712,2624/261c#5/261b/260d/260c/260a,0x1c,i16,-30,track 6 front X
+mx_pan_712_hgt,2624/261c/261b/260d/260c/260a#10,0x1c,i16,0,track 1 height enabled: off
+mx_pan_712_hgt,2624/261c#2/261b/260d/260c/260a#12,0x1c,i16,1,track 3 zones: Front and Side
+mx_pan_712_yel,2624/261c#3/261b/260d/260c/260a#11,0x1c,i16,2,track 4 height mode: Sphere
+mx_pan_712_yel,2624/261c#5/261b/260d/260c/260a#11,0x1c,i16,3,track 6 height mode: Ceiling
+mx_pan_712_yel,2624/261c#5/261b/260d/1029,0x107,u8,1,track 6 height mode doesn't override height automation (yellow state)
+mx_pan_712_yel2,2624/261c#4/261b/260d/1029,0x107,u8,1,track 5 yellow state
+mx_send_a,2624/261c/261b/260d#1/260e,0x26,str,Bus 1-2,send A destination bus
+mx_send_a,2624/261c/261b/260d#1/260a,0x1c,i16,-100,send A level: -10.0 dB
+mx_out_bus,2624/261c/261b/260d/260e,0x26,str,Bus 1-2,output bus
+mx_out_bus34,2624/261c/261b/260d/260e,0x26,str,Bus 3-4,output bus
+mx_out_bus34,2624/261c/261b/260d/260e,0x0e,hex8,1a 3c 01 00 ff bb 42 00,bus ID (built-in)
+mx_out_two,2624/261c/261b/260d,0x02,u8,2,output count
+mx_out_two,2624/261c/261b/260d/260e,0x26,str,Bus 3-4,output 0 (260d order: Speakers 1-2 was re-added after it)
+mx_out_two,2624/261c/261b/260d/260e#1,0x26,str,Speakers 1-2,output 1
+mx_out_two_2,2624/261c/261b/260d,0x02,u8,2,output count
+mx_out_two_2,2624/261c/261b/260d/260e#1,0x26,str,Bus 3-4,output 1
+mx_in,2624/261c/261b,0x03,u8,2,input path index (volatile)
+mx_in,2624/261c/261b,0x51,str,Microphone 2,input name
+mx_in_none,2624/261c/261b,0x03,u16,0xffff,no input
+io_out_mono,2624/261c/261b/260d/260e,0x26,str,MONO_BUS,output: the new mono bus
+io_out_mono,2624/261c/261b/260d/260e,0x32,u8,0,bus format: mono
+io_out_subpath,2624/261c/261b/260d/260e,0x26,str,Bus 3,output: a sub-path of Bus 3-4
+io_out_subpath,2624/261c/261b/260d/260e,0x2f,u8,0,format: mono
+io_bus_rename,2624/261c/261b/260d/260e,0x26,str,DRUMS,the output names the renamed bus (same bus ID)
+io_bus_rename,2603/2602#6,0x04,str,DRUMS,bus list entry renamed
+io_bus_rename,2603/2602#7,0x04,str,DRUMS.L,its sub-path
+io_base,1022,0x02,u32,0,path list empty
+io_base,2603,0x02,u32,0,bus list empty
+io_input,1022/1021,0x02,u8,0,path category: input
+io_input,1022/1021,0x04,str,INPT_A,input path name
+io_output,1022/1021,0x02,u8,1,path category: output
+io_output,1022/1021,0x04,str,OUTPT,output path (default name)
+io_bus,2603/2602,0x02,u8,2,category: bus
+io_bus,2603/2602,0x04,str,BUS_A,bus name
+io_insert,1022/1021,0x02,u8,3,path category: insert
+io_insert,1022/1021,0x04,str,Insert,insert path (default name)
+tr_bus_51,2624/261e/261b/260d/260e,0x26,str,Aux 1,the 5.1 aux's output bus
+tr_bus_51,2624/261e/261b/260d/260e,0x2f,hex2,06 06,format: 5.1
+tr_bus_51,2624/261c/261b/260d#1/260e,0x26,str,Aux 1,TRK_51 send A destination
+tr_bus_51,2624/261c/261b/260d#1/260a,0x1c,i16,-222,send level: -22.2 dB
+mx_send_bus34,2624/261c/261b/260d#1/260e,0x26,str,Bus 3-4,send A destination
+mx_send_two,2624/261c/261b/260d#3/260e,0x26,str,Bus 5-6,send C destination (slot 3)
+mx_send_two,2624/261c/261b/260d#3/260a,0x1c,i16,-30,send C level: -3.0 dB
+mx_send_fmp,2624/261c/261b/260d#1/1029,0x50,u8,1,send A follows main pan
+mx_send_pan,2624/261c/261b/260d#1/260c/260a,0x1c,i16,-40,send A pan: <40
+mx_mute_sends,2624/261c/261b/260d#1/260a#1,0x1c,i16,1,send A muted
+mx_mute_sends,2624/261c/261b/260d#3/260a#1,0x1c,i16,1,send C muted
+pl_eq3,1018,0x02,u32,2,plugin types: EQ3 and the built-in Polyphonic
+pl_eq3,1018/1017,0x03,str,EQ3 7-Band,plugin type name
+pl_eq3,2624/261c/261b/2627/2616/2615/2613/1038,0x12,hex12,44 69 67 69 34 37 65 33 37 65 6d 72,"instance IDs: manufacturer, product, type (mono)"
+pl_eq3_bypass,2624/261c/261b/2627/2616,0x02,u8,1,plugin bypassed
+pl_eq3_param,2624/261c/261b/2627/2616/2615/2613/1038,0x66,hex8,c0 18 00 00 00 20 00 00,d_inpt big-endian f64: -6.0 dB
+pl_inactive,2624/261c/261b/2627/2616/2615/2613,0x04,u8,0,plugin inactive
+pl_inactive,2624/261c/261b/2627/2616/2615/2613,0x08,u8,0,plugin inactive (second flag)
+pl_two_inserts,1018/1017,0x03,str,Dyn3 Compressor/Limiter,new plugin type
+pl_two_inserts,2624/261c/261b/2627/2616#1/2615/2613/1038,0x12,hex12,44 69 67 69 64 6e 33 63 43 4d 52 54,second instance IDs
+pl_sidechain,2624/261c/261b/2627/2616#1/2615/2613/260e,0x26,str,Bus 1,Dyn3 key input
+mx_bypass_eq,2624/261c/261b/2627/2616,0x02,u8,1,the EQ plugin bypassed (no category flag stored)
+pl_aux,2624/261e/261b/2627/2616/2615/2613/1038,0x12,hex12,44 69 67 69 34 37 65 33 37 65 73 72,EQ3 on the stereo aux: stereo type ID
+pl_master,2624/261d/261b/2627/2616/2615/2613/1038,0x12,hex12,44 69 67 69 34 37 65 33 37 65 73 72,EQ3 on the master: stereo type ID
+pl_3rd,1018/1017,0x03,str,Kontakt 8,plugin type name
+pl_3rd,2624/261c/261b/2627/2616/2615/2613/1038,0x12,hex12,4e 69 49 6e 4e 69 4b 38 4b 32 31 31,instance IDs
+pl_3rd_param,-,,,,Kontakt's state chunk is opaque: carry it as a blob
+pl_q3,1018/1017,0x03,str,FabFilter Pro-Q 3,plugin type name
+pl_q3,2624/261c/261b/2627/2616/2615/2613/1038,0x12,hex12,46 61 62 46 46 51 33 70 46 51 33 32,instance IDs
+pl_q3_param,2624/261c/261b/2627/2616/2615/2613/1038,0x53a,f32,0.16666675,"FFBS float 315 = output gain, linear over +-36 dB: +6 dB"
+in_plugin,1018/1017,0x03,str,Click II,plugin type name
+in_plugin,2624/2621/2627/2616/2615/2613/1038,0x12,hex12,44 69 67 69 63 6c 69 6b 43 6b 52 54,insert on the instrument track
+inst_plugin,1018/1017#1,0x03,str,Xpand!2,instrument plugin type
+inst_plugin,2624/2621/2627/2616/2615/2613/1038,0x12,hex12,57 7a 6f 6f 57 53 4c 31 6d 6f 6e 6f,instance IDs
+inst_midi_trk,2519,0x36,str,MID_A,track 1 name
+inst_route,2624/2620/2611/2036 raw,0x24,u8,1,MIDI output to a track
+inst_route,2624/2620/2611/2036 raw,0x39,hex12,2a 00 00 00 8c d4 0c 00 bf 6d 6a 1d,the instrument track's UID (INS_A)
+inst_vol,2624/2621/260d/260a,0x1c,i16,-60,instrument track volume: -6.0 dB
+inst_vol,2624/2621/260d/260c/260a,0x1c,i16,-50,pan: <50
+vc_1,2624/261f/2610/260a,0x1c,i16,0,VCA fader at 0 dB
+vc_2,202b,0x02,u32,2,group count (with <ALL>)
+vc_2,202b/202a#1,0x02,str,GRP_AAA,group name
+vc_2,202b/202a#1,0x14,u32,2,member count
+vc_2,202b/202a#1,0x26,u16,2,assigned VCA master: track index 2
+vc_2,2624/261f,0x08,str,GRP_AAA,the VCA names its group
+vc_vol,2624/261f/2610/260a,0x1c,i16,-60,VCA fader: -6.0 dB
+vc_mute,2624/261f/2610/260a#1,0x1c,i16,1,VCA muted
+vc_grp_ac,202b/202a#1,0x02,str,GRP_B,group name
+vc_grp_ac,202b/202a#1,0x18,u16,2,member 1: track index 2
+tr_group_1,202b/202a#1,0x02,str,FLD_A,group name
+mx_heat,2604,0x0a,u8,1,HEAT bypass
+mx_heat,2604,0x0b,u8,1,HEAT activated
+mx_heat,2604,0x0e,u8,1,HEAT activated (second flag)
+mx_heat_2,2604,0x02,i32,-1073741824,drive: minimum (normalised i32)
+mx_heat_2,2604,0x06,i32,1073741823,tone: maximum
+mx_heat_2,2604,0x0a,u8,0,bypass off
+mx_heat_3,2624/261c/261b/102d,0x05,u8,1,TRK_A HEAT PRE
+mx_heat_4,2624/261c/261b/102d,0x06,u8,1,TRK_A HEAT bypass
+mx_heat_off,2604,0x0b,u8,0,HEAT deactivated
+mx_heat_off,2604,0x0e,u8,0,HEAT deactivated (second flag)
+mx_heat_2tr,2604,0x0b,u8,1,HEAT activated
+mx_heat_2tr,2624/261c#1/261b/102d,0x06,u8,1,TRK_BBB HEAT bypass
+mx_heat_pre,2624/261c/261b/102d,0x05,u8,1,TRK_A PRE
+mx_heat_pre,2624/261c#1/261b/102d,0x05,u8,1,TRK_BBB PRE (bypass stays on: independent)
+el_poly,2624/261c/200b/252c,0x1a,hex8,44 69 67 69 46 65 6c 50,algorithm state IDs: Polyphonic (the name in 200b follows the session path)
+el_poly,2519/251a,0x23,u8,1,elastic audio enabled (251a N+0x16)
+el_rhythmic,2624/261c/200b/252c,0x1a,hex8,44 69 67 69 46 65 6c 52,algorithm state IDs: Rhythmic (the name in 200b follows the session path)
+el_mono,2624/261c/200b/252c,0x1a,hex8,44 69 67 69 46 65 6c 4d,algorithm state IDs: Monophonic (the name in 200b follows the session path)
+el_varispeed,2624/261c/200b/252c,0x1a,hex8,44 69 67 69 46 65 6c 56,algorithm state IDs: Varispeed (the name in 200b follows the session path)

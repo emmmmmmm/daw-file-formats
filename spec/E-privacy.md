@@ -1,0 +1,88 @@
+# Appendix E - Privacy considerations
+
+A session holds more than the production. It names the machine that saved it, the user's account and folder
+layout, and the history of where the session was saved. None of this matters for reading the session. Anyone who
+shares, archives or publishes sessions should know where these values are.
+
+## E.1 Network hardware address (MAC)
+Pro Tools embeds the **6-byte Ethernet MAC address** of the saving machine in three places:
+
+| location | encoding |
+|---|---|
+| `2603/2602/2601/2600` +0x02 | 8-byte host ID: u8 (`15`, `24` seen), u8 `04`, 6-byte MAC. On `Speakers 1-2` it is followed by 4 zero bytes, a `ref` to a bus and the bus name `str`. One record per bus mapped to an output, so it is in **every** session with the default I/O, including empty ones (`io_base`, with the I/O emptied, has none; `mx_pan_51_5` has three). Probably the bus's per-machine "Mapping to Output" (*inferred*) |
+| `1004/1003/2106` (own +0x9e+L+w, 5.1) | SMPTE UMID of each audio file (below) |
+| WAV files, `bext` chunk, UMID field | the same UMID as in `2106` |
+
+The UMID is a 32-byte SMPTE 330M basic UMID made with the "SMPTE method" of material numbers:
+```
+06 0a 2b 34 01 01 01 05 01 01 0f 10    universal label (byte 11 = 0x10: material number by SMPTE method)
+13                                     length of the rest (19)
+00 00 00                               instance number
+8 bytes                                the file UID (the `1001` ref, 5.1)
+2 bytes                                random
+6 bytes                                node: the MAC address
+```
+In the WAV `bext` chunk it is the first half of the 64-byte extended UMID; the second half is zero. The file UID
+also sits in the WAV's `umid` and `regn` chunks (5.3); they carry no MAC.
+
+## E.2 User name, paths, volumes
+Absolute paths contain the Windows user name and the folder layout:
+
+| location | content |
+|---|---|
+| `1004/103a`, `1006/103a` | path trees of the audio and video files (5.1, 13); volume nodes carry the volume serial number |
+| `0f3d/0f3c` | one record per volume used by the files, with its serial number |
+| `2067` | session folder and file name, the **save history** (one record per earlier Save As, with absolute paths), a per-save ID (Appendix B) |
+| `2058` | a path under the user's `Documents` folder |
+| `204b` | the bounce folder (`...\Documents\Pro Tools\Bounced Files\`) |
+| `1028` | the path of the machine's `Last Used.pio` I/O settings in `AppData` |
+| `2624/261c/200b` | session folder path and volume serial, per audio track |
+| `2027/2064/1000`, `2027/2064/102a` | session paths and the volume serial |
+| `2426/2425` | the path of the session a clip group was made in (6.6) |
+
+## E.3 Other identifying content
+- **Device names** of the audio interface in the I/O path list `1022` (`Analog 1-8`, `Microphone 1-2`, ...).
+- **Text the user typed:** track, clip and marker names, comments, Session Info fields (3.5).
+- **Plugin state** (`1038`) can contain vendor data such as preset names, library names or file paths (Kontakt's
+  chunk is opaque and has not been checked).
+- `0003` names the edition (`Pro Tools Studio`), which hints at the licence type.
+- Clip modification stamps (`2629` +0x89) hold milliseconds since Pro Tools was launched; FILETIME stamps in
+  `2106` give the time of recording or import.
+
+**Not found** in any session of the corpus: the Windows machine GUID, other network addresses, the computer
+name, e-mail addresses, iLok / PACE or Avid account strings. Several binary IDs have no known source (the
+8-byte UIDs, marker and clip-effects GUIDs, the `0003` UID).
+
+## E.4 Removing personal data
+To anonymise a session, replace each value **consistently** across the session and its audio files, so that the
+cross-references (path tree <-> files on disk, UMID in `2106` <-> `bext`) still match:
+- the MAC with a locally administered address (e.g. `02 00 00 00 00 01`), in `2600`, every `2106` UMID and every
+  WAV `bext` chunk;
+- the user name and folder names in every path, the volume serial, the device names;
+- the save history in `2067` can be emptied.
+
+A replacement string of a different length changes the block sizes, so the sizes and the `0002` index have to be
+rebuilt and the file re-encrypted (1.2, 1.6). Pro Tools accepts such a file (there is no checksum). A replacement
+of the **same length** avoids this: then only bytes change, in place.
+
+In the corpus, the user name only occurs as a whole path component (u32 length + name, right after the component
+`Users`), the MAC only in `2600` and the UMIDs, and the volume serial only in `0f3c` and the path records of E.2.
+
+The published samples of Appendix C are scrubbed this way:
+
+| value | replaced by |
+|---|---|
+| user name | `user01` (cut or padded to the original length) |
+| the two folders above the session folders | `Studio`, `Sessions` (block sizes and `0002` rebuilt) |
+| MAC | `02 00 00 00 00 01` |
+| volume serial | `01 00 00 00` |
+
+Kept: session, track, clip and file names, the save history (its paths with the replaced user name), Session Info,
+timestamps, device names, plugin state. Pro Tools opens scrubbed sessions, also with a replacement of another
+length. The stored paths now point to another user's folder: Pro Tools still finds the
+audio files in the `Audio Files` folder next to the session, and asks for them when they are missing there.
+
+## Test vectors
+Host ID: `base`, `mx_pan_51_5`, `io_base` (none). Audio file UMIDs: `cl_import`, `cl_two`, `af_third`,
+`cl_51_place_b` (UMID <-> file UID). Save history:
+`noise_B`, `base_resave`. Clip group origin path: `cg_group`.
