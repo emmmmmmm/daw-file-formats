@@ -57,7 +57,8 @@ the same head; their differences are in 5.3.
   <PreferredContentViewMode Value="0" />            <!-- ignore: view -->
   <TrackDelay>
     <Value Value="0" />                 <!-- track delay. Milliseconds, or samples when IsValueSampleBased
-                                             is true (not tested). Positive = the track plays later.
+                                             is true (tr_delay_smp: 100 samples). Positive = the
+                                             track plays later; negative allowed (tr_delay_neg: -10).
                                              (tr_delay: 10 = 10 ms) -->
     <IsValueSampleBased Value="false" />
   </TrackDelay>
@@ -75,8 +76,7 @@ the same head; their differences are in 5.3.
     <Annotation Value="" />                     <!-- the track's info text -->
     <MemorizedFirstClipName Value="" />         <!-- not tested -->
   </Name>
-  <Color Value="17" />                  <!-- index into Live's 70-colour palette (0..69). The RGB values
-                                             are not stored in the set and not decoded yet -->
+  <Color Value="17" />                  <!-- index into Live's 70-colour palette (0..69); RGB in 2.7 -->
   <AutomationEnvelopes>...</AutomationEnvelopes>   <!-- the track's automation (chapter 9) -->
   <TrackGroupId Value="16" />           <!-- @Id of the group track this track belongs to; -1 = none -->
   <TrackUnfolded Value="true" />        <!-- ignore: view (on a group track: open or folded) -->
@@ -85,9 +85,8 @@ the same head; their differences are in 5.3.
   <ViewData Value="{}" />               <!-- ignore -->
   <TakeLanes>...</TakeLanes>            <!-- take lanes for comping (chapter 8) -->
   <LinkedTrackGroupId Value="-1" />     <!-- not tested -->
-  <SavedPlayingSlot Value="-1" />       <!-- -1 = none. After a Session clip was recorded or played:
-                                             its slot index (inferred: the clip playing when the set
-                                             was saved). Chapter 8.2 -->
+  <SavedPlayingSlot Value="-1" />       <!-- which Session clip the track plays: -1 none, -2 stopped,
+                                             else the slot index. Chapter 8.2 -->
   <SavedPlayingOffset Value="0" />
   <Freeze Value="false" />              <!-- true = the track is frozen: it plays a rendered audio file
                                              instead of its clips and devices (chapter 8) -->
@@ -201,7 +200,9 @@ From `gr_group.als`:
 ```xml
 <GroupTrack Id="16">
   ...                                   <!-- head as in 5.2, up to LinkedTrackGroupId -->
-  <TrackGroupId Value="-1" />           <!-- a group can be inside another group (not tested) -->
+  <TrackGroupId Value="-1" />           <!-- groups nest: a group inside another group has that
+                                             group's @Id here, and its output is AudioOut/GroupTrack
+                                             (gr_nested; the outer group comes first in the list) -->
   <TrackUnfolded Value="true" />        <!-- ignore: open or folded in the view -->
   ...
   <Slots>
@@ -266,9 +267,9 @@ list (7.4).
 | track Ids are stable references | tr_delete, gr_group, rt_out_track |
 | names, automatic renumbering | t_smoke, tr_delete, gr_group |
 | colour | tr_color |
-| delay | tr_delay |
+| delay | tr_delay, tr_delay_smp, tr_delay_neg |
 | arm, monitoring | tr_arm, dv_operator, tr_monitor_in, tr_monitor_auto |
-| groups, folding | gr_group, gr_fold |
+| groups, folding | gr_group, gr_fold, gr_nested |
 | mute = deactivate | tr_mute, tr_off |
 | freeze fields | fz_freeze, fz_flatten |
 | take counter | tk_* |

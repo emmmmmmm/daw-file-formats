@@ -10,8 +10,8 @@ a guess that fits the data. Everything still open is collected in [Appendix C](C
 
 ## 4.1 Tempo and time signature
 
-From `at_sig_change.als`: 120 BPM throughout, 4/4 changing to 3/4 at beat 28. Both live in the master track's
-automation:
+From `at_sig_change_b.als`: 120 BPM throughout, 4/4 changing to 3/4 at bar 3 and back to 4/4 at bar 6. Both
+live in the master track's automation:
 
 ```xml
 <MasterTrack>
@@ -40,14 +40,15 @@ automation:
               Examples: 0 = 1/1, 101 = 3/2, 200 = 3/4, 201 = 4/4, 302 = 6/8, 303 = 7/8,
                         308 = 12/8, 400 = 5/16, 494 = 99/16.
               Numerators 1..99, denominators 1..16 (powers of two).
-              A signature holds until the next event (no ramps). Bars are counted with the
-              signature in force: in 4/4, beat 28 is the start of bar 8.
+              A signature holds until the next event (no ramps). Time is the song beat where the
+              bar starts; bars are counted with the signature in force: here bars 1..2 in 4/4 (beats
+              0..8), bars 3..5 in 3/4 (3 beats each: 8, 11, 14), bar 6 at beat 17.
             -->
             <EnumEvent Id="0" Time="-63072000" Value="201" />   <!-- the "default event": its Time is a
                                                                       fixed far-past number. It holds the
                                                                       value from the start: 4/4 -->
-            <EnumEvent Id="2" Time="28" Value="200" />          <!-- from beat 28: 3/4. (The test asked
-                                                                      for bar 5 = beat 16: open, App. C) -->
+            <EnumEvent Id="2" Time="8" Value="200" />           <!-- bar 3 = beat 8: 3/4 -->
+            <EnumEvent Id="4" Time="17" Value="201" />          <!-- bar 6 = beat 17: 4/4 again -->
           </Events>
           <AutomationTransformViewState>...</AutomationTransformViewState>   <!-- ignore -->
         </Automation>
@@ -88,10 +89,8 @@ From `at_tempo.als`: one tempo point (140 BPM) drawn at beat 8.
 
         Song beat x -> seconds: add up the segments from beat 0 to x.
           constant segment (v1 = v2):   seconds = (b2 - b1) * 60 / v1
-          ramp (v1 != v2):              NOT DECODED. If Live ramps the tempo linearly in beats:
-                                        seconds = 60 * (b2 - b1) / (v2 - v1) * ln(v2 / v1)
           example: constant 140 BPM, beat 8 is at 8 * 60 / 140 = 3.43 s
-        Curved tempo segments: not tested.
+        Ramps: see the next example.
       -->
       <FloatEvent Id="79" Time="-63072000" Value="140" />
       <FloatEvent Id="78" Time="8" Value="140" />
@@ -99,9 +98,45 @@ From `at_tempo.als`: one tempo point (140 BPM) drawn at beat 8.
     ...
 ```
 
+### Tempo ramps
+
+From `pv_tempo_up.als`: a ramp from 120 BPM at beat 4 to 180 BPM at beat 12, written into the file by hand and
+measured by recording what Live played (an audio probe, chapter 0). Live kept the hand-written event Ids.
+
+```xml
+<AutomationEnvelope Id="1">
+  <EnvelopeTarget>
+    <PointeeId Value="8" />
+  </EnvelopeTarget>
+  <Automation>
+    <Events>
+      <!--
+        A RAMP PLAYS AS A STAIRCASE OF 16TH NOTES: the tempo is constant within each quarter of a
+        beat (song beats n/4 .. (n+1)/4) and has the envelope's value at the START of that quarter.
+          tempo(x) = envelope value at floor(4x) / 4
+          seconds  = sum over the quarters q from beat 0 to x of 0.25 * 60 / tempo(q)
+        The envelope value between two points is a straight line in BPM over song beats, or the
+        segment's curve (9.2) when the first point has CurveControl attributes (pv_tempo_curve).
+        Measured with ramps 120 -> 180, 120 -> 60 and a curved one: every beat lands within 1.6 ms
+        of this rule (a smooth linear-in-beats ramp is 20 to 60 ms off after 8 beats). 4/4 only.
+        A jump (two points at the same Time) is exact (pv_tempo_step).
+        Unwarped audio clips do not follow the tempo at all (6.2).
+      -->
+      <FloatEvent Id="900022" Time="-63072000" Value="120" />   <!-- default event: 120 before beat 4 -->
+      <FloatEvent Id="900023" Time="4" Value="120" />           <!-- ramp start -->
+      <FloatEvent Id="900024" Time="12" Value="180" />          <!-- ramp end, 180 from here on -->
+    </Events>
+    <AutomationTransformViewState>...</AutomationTransformViewState>
+  </Automation>
+</AutomationEnvelope>
+```
+
 Other ways the tempo changes:
-- Loading an audio clip into an empty set can set the song tempo to the clip's (sa_clip: 120 -> 90).
-- Scenes can carry a tempo, applied when the scene is launched in the Session (chapter 8).
+- Loading an audio clip into an empty set can set the song tempo to the clip's (sa_clip: 120 -> 90; also
+  96 for the constant test files of pr_mono and pr_xf).
+- Changing the tempo while recording the Arrangement writes a step: two points at the same Time, old and new
+  value, and `Tempo/Manual` takes the last value (at_tempo_rec).
+- Scenes can carry a tempo and a signature, applied when the scene is launched in the Session (8.3).
 - A clip has its own time signature (6.1), but it only affects that clip's editor grid.
 
 ## 4.2 Arrangement loop
@@ -180,12 +215,13 @@ defaults:
 <LiveSet>
   ...
   <GlobalQuantisation Value="4" />      <!-- Session launch quantisation. 4 = 1 Bar (default).
-                                             Inferred (API order): 0 None, 1 8 Bars, 2 4 Bars, 3 2 Bars,
-                                             4 1 Bar, 5 1/2, 6 1/2T, 7 1/4, 8 1/4T, 9 1/8, 10 1/8T,
-                                             11 1/16, 12 1/16T, 13 1/32 -->
-  <AutoQuantisation Value="0" />        <!-- MIDI record quantisation. 0 = None. Inferred: 1 1/4, 2 1/8,
-                                             3 1/8T, 4 1/8 + 1/8T, 5 1/16, 6 1/16T, 7 1/16 + 1/16T,
-                                             8 1/32 -->
+                                             The Live API's values, stored unchanged (0, 4, 7, 13
+                                             tested): 0 None, 1 8 Bars, 2 4 Bars, 3 2 Bars, 4 1 Bar,
+                                             5 1/2, 6 1/2T, 7 1/4, 8 1/4T, 9 1/8, 10 1/8T, 11 1/16,
+                                             12 1/16T, 13 1/32 -->
+  <AutoQuantisation Value="0" />        <!-- MIDI record quantisation. 0 = None; API values, stored
+                                             unchanged (0, 5, 8 tested): 1 1/4, 2 1/8, 3 1/8T,
+                                             4 1/8 + 1/8T, 5 1/16, 6 1/16T, 7 1/16 + 1/16T, 8 1/32 -->
   <Grid>...</Grid>                      <!-- ignore: arrangement grid -->
   <ScaleInformation>                    <!-- the set's key -->
     <RootNote Value="9" />              <!-- 0 = C, 1 = C#, ... 9 = A, ... 11 = B -->
@@ -195,8 +231,8 @@ defaults:
   <SmpteFormat Value="0" />             <!-- time display format; not tested -->
   ...
   <Annotation Value="" />               <!-- the set's info text -->
-  <SoloOrPflSavedValue Value="true" />  <!-- solo / cue mode switches; not tested -->
-  <SoloInPlace Value="true" />
+  <SoloOrPflSavedValue Value="true" />  <!-- solo / cue mode switch; not tested -->
+  <SoloInPlace Value="true" />          <!-- Options > Solo in Place (so_solo_in_place: false) -->
   <CrossfadeCurve Value="2" />          <!-- crossfader curve; 2 in every test set, not tested -->
   ...
   <AutomationMode Value="false" />      <!-- ignore: whether the Arrangement shows automation (the A
@@ -214,8 +250,11 @@ defaults:
 | tempo: envelope wins over `Manual` | so_tempo_frac (95.5: both updated), at_tempo (only the envelope) |
 | tempo from a loaded clip | sa_clip, ext_sample |
 | signature encoding | so_sig, so_sig_11, so_sig_32, so_tempo_sig, so_sig_68, so_sig_128, so_sig_516, so_sig_9916, base |
-| signature change | at_sig_change |
+| signature change | at_sig_change_b (typed positions), at_sig_menu (Create > Add Time Signature Change at the playhead, beat 8), at_sig_change |
+| tempo ramps, curves, jumps (audio probes) | pv_tempo_up, pv_tempo_down, pv_tempo_curve, pv_tempo_step, pv_tempo_unw |
+| tempo change while recording | at_tempo_rec |
 | arrangement loop | so_loop |
 | grooves | gv_groove, so_groove |
-| key, quantisation, overdub | so_scale, so_ctq, so_mrq, so_overdub |
+| key, quantisation, overdub | so_scale, so_ctq, so_ctq_0, so_ctq_13, so_mrq, so_mrq_8, so_overdub |
+| solo in place | so_solo_in_place |
 | automation mode | at_vol, at_tempo |

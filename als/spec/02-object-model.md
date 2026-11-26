@@ -130,10 +130,8 @@ with `<EnvelopeTarget><PointeeId Value="..." /></EnvelopeTarget>`:
 3. What the envelopes in the corpus point at:
      AutomationTarget      track automation (9.1) and Session clip envelopes (6.3)
      ControllerTargets.N   envelopes that send MIDI controllers (9.4)
-     ModulationTarget      the one Arrangement clip envelope (ce_arr, track pan). Sampled: it
-                           suggests Arrangement clip envelopes MODULATE the parameter (relative
-                           to its automation) instead of setting it. Value range and how the two
-                           combine: not decoded, App. C
+     ModulationTarget      Arrangement clip envelopes: they MODULATE the parameter (values
+                           -1 .. 1, applied on top of the fader or automation; 6.3)
 4. An id that is not found: Live drops such an envelope when it loads the set. Skip it.
 ```
 
@@ -153,16 +151,20 @@ EQ Eight band 1, mapped to Macro 1 of the rack around it (the full rack is in 10
                                              controller, or to a rack macro as here -->
     <PersistentKeyString Value="" />
     <IsNote Value="false" />
-    <Channel Value="16" />              <!-- 16 = a rack macro, not a MIDI channel (sampled; MIDI
-                                             mappings are not tested) -->
-    <NoteOrController Value="0" />      <!-- macro index: 0 = Macro 1 -->
+    <Channel Value="16" />              <!-- 16 = a rack macro. A MIDI mapping (Options > Edit MIDI
+                                             Map) has the MIDI channel, 0-based: 2 = channel 3
+                                             (dv_midi_map) -->
+    <NoteOrController Value="0" />      <!-- macro index: 0 = Macro 1. MIDI mapping: the CC number
+                                             (20 in dv_midi_map), with IsNote false -->
     <LowerRangeNote Value="-1" />
     <UpperRangeNote Value="-1" />
-    <ControllerMapMode Value="0" />     <!-- not tested -->
+    <ControllerMapMode Value="0" />     <!-- 0 for a CC mapping (sampled); other modes not tested -->
   </KeyMidi>
-  <Manual Value="0" />                  <!-- THE VALUE, in the unit Live shows (2.5): 0 dB.
-                                             Here the macro drives it (10.4) -->
-  <MidiControllerRange>                 <!-- the parameter's full range, same unit as Manual: -15 .. +15 dB -->
+  <Manual Value="0" />                  <!-- THE VALUE (2.5): 0 dB. Here the macro drives it, and
+                                             Manual is not updated when only the macro moves (10.4) -->
+  <MidiControllerRange>                 <!-- same unit as Manual. By default the parameter's full
+                                             range (-15 .. +15 dB); when a macro or MIDI controller is
+                                             mapped, the MAPPING range set in Map mode (10.4) -->
     <Min Value="-15" />
     <Max Value="15" />
   </MidiControllerRange>
@@ -194,7 +196,10 @@ Lines from several test sets, each changed to a known value. Each chapter repeat
 <Manual Value="0.1995263398" />                  <!-- -14 dB -->
 <!-- mx_pan: pan, -1 = left .. 1 = right -->
 <Manual Value="-0.5" />
-<!-- dv_eq8_gain: device parameters, the value as Live shows it (dB, Hz, %, ...) -->
+<!-- dv_eq8_gain: device parameters, MOSTLY the value as Live shows it (dB, Hz, ms, ...). But
+     many dB parameters store linear amplitude (Compressor threshold), % parameters a fraction
+     0 .. 1, cents semitones, kHz Hz; some have their own scale. Appendix D lists every
+     built-in parameter with its stored unit -->
 <Manual Value="6" />                             <!-- EQ Eight gain +6 dB -->
 <Manual Value="12000" />                         <!-- ce_dev: Operator filter frequency, 12 kHz -->
 <!-- so_groove: song percentages, 0 .. 100 (the API's 0 .. 1 times 100) -->
@@ -245,10 +250,22 @@ From `tr_color.als` (track colour set to 5) and `sc_color.als` (scene 3 set to 1
   ...
   <Color Value="10" />                  <!-- -1 = no colour (scenes only) -->
 <!--
-  The palette has 70 entries, 0 .. 69 (inferred from Live 11's colour chooser; the highest index
-  in the corpus is 40). The RGB values are not stored in the set and not decoded yet.
+  The palette has 70 entries, 0 .. 69. The RGB values are not stored in the set; Live's API gives
+  them (md_palette: every index set on a clip and on a track, read back; clips and tracks share
+  the palette). Table below, RGB as hex.
 -->
 ```
+
+| index | +0 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | FF94A6 | FFA529 | CC9927 | F7F47C | BFFB00 | 1AFF2F | 25FFA8 | 5CFFE8 | 8BC5FF | 5480E4 |
+| 10 | 92A7FF | D86CE4 | E553A0 | FFFFFF | FF3636 | F66C03 | 99724B | FFF034 | 87FF67 | 3DC300 |
+| 20 | 00BFAF | 19E9FF | 10A4EE | 007DC0 | 886CE4 | B677C6 | FF39D4 | D0D0D0 | E2675A | FFA374 |
+| 30 | D3AD71 | EDFFAE | D2E498 | BAD074 | 9BC48D | D4FDE1 | CDF1F8 | B9C1E3 | CDBBE4 | AE98E5 |
+| 40 | E5DCE1 | A9A9A9 | C6928B | B78256 | 99836A | BFBA69 | A6BE00 | 7DB04D | 88C2BA | 9BB3C4 |
+| 50 | 85A5C2 | 8393CC | A595B5 | BF9FBE | BC7196 | 7B7B7B | AF3333 | A95131 | 724F41 | DBC300 |
+| 60 | 85961F | 539F31 | 0A9C8E | 236384 | 1A2F96 | 2F52A2 | 624BAD | A34BAD | CC2E6E | 3C3C3C |
+
 
 ## 2.8 Evidence
 
@@ -258,9 +275,11 @@ From `tr_color.als` (track colour set to 5) and `sc_color.als` (scene 3 set to 1
 | track Ids are references | rt_out_track, sd_route, gr_group, tr_delete |
 | event Ids are a counter | so_tempo_sig, at_vol, at_dev, at_curve, sa_env2, au_warp_off |
 | pointee allocation | tr_audio, tr_return, tr_midi, tr_dup, dv_eq8, dv_two, dv_operator |
-| envelope targets | at_vol, at_dev, sa_env, ce_dev, ce_cc (AutomationTarget, ControllerTargets); ce_arr (ModulationTarget) |
+| envelope targets | at_vol, at_dev, sa_env, ce_dev, ce_cc (AutomationTarget, ControllerTargets); ce_arr, pv_ce_arr (ModulationTarget) |
 | unknown targets dropped | cc_sweep (128 envelopes written, 118 kept), cc_smoke (6, 4) |
-| parameter record, macro mapping | dv_eq8_gain, rk_map |
+| parameter record, macro mapping | dv_eq8_gain, rk_map, rk_map_range |
+| MIDI mapping | dv_midi_map |
 | units | so_tempo_frac, mx_vol, mx_pan, dv_eq8_gain, ce_dev, so_groove, tr_delay, so_cue2, au_pitch |
 | default event, one point = constant | at_vol, at_tempo, at_dev, ce_cc |
-| colours | tr_color, md_clip_color, sc_color |
+| colours | tr_color, md_clip_color, sc_color, md_palette (RGB) |
+| stored units of device parameters | dv_all_*, dv_code_* (Appendix D) |

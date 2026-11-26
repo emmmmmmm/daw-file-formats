@@ -70,7 +70,7 @@ From `md_clip_loop.als`: a Session clip with two notes and a loop.
                    t = S + u                                if S + u < LoopEnd
                    t = LoopStart + (S + u - LoopStart) mod L   otherwise
         A Session clip plays the same way, with u counted from the moment it was launched.
-        The "mod" line is inferred: no arrangement clip in the corpus loops more than once.
+        Exact as heard: start marker at, inside and before the loop (audio probes pv_loop_*).
     -->
     <LoopStart Value="0.5" />           <!-- clip beats: loop start -->
     <LoopEnd Value="3" />               <!-- clip beats: loop end -->
@@ -84,14 +84,16 @@ From `md_clip_loop.als`: a Session clip with two notes and a loop.
 
   <Name Value="Clip A" />               <!-- text shown on the clip -->
   <Annotation Value="" />               <!-- the clip's info text -->
-  <Color Value="16" />                  <!-- index into Live's 70-colour palette (0..69). The RGB values
-                                             are not stored in the set and not decoded yet. -->
+  <Color Value="16" />                  <!-- index into Live's 70-colour palette (0..69); RGB in 2.7 -->
 
   <!-- LAUNCHING: only matters when the clip is launched in the Session. -->
-  <LaunchMode Value="0" />              <!-- 0 Trigger, 1 Gate, 2 Toggle, 3 Repeat
-                                             (1 confirmed; the others inferred from the API's order) -->
-  <LaunchQuantisation Value="0" />      <!-- 0 = use the song's global quantisation. Other values are the
-                                             API's enum (8 seen); mapping to note values not decoded -->
+  <LaunchMode Value="0" />              <!-- 0 Trigger, 1 Gate, 2 Toggle, 3 Repeat (the API's values,
+                                             stored unchanged: md_launch_all) -->
+  <LaunchQuantisation Value="0" />      <!-- the API's values, stored unchanged (0..13 tested):
+                                             0 Global (the song's, 4.4), 1 None, 2 8 Bars, 3 4 Bars,
+                                             4 2 Bars, 5 1 Bar, 6 1/2, 7 1/2T, 8 1/4, 9 1/4T, 10 1/8,
+                                             11 1/8T, 12 1/16, 13 1/16T, 14 1/32 (names: the API's
+                                             order, inferred) -->
 
   <TimeSignature>                       <!-- the clip's own signature (for its editor grid) -->
     <TimeSignatures>
@@ -123,18 +125,19 @@ From `md_clip_loop.als`: a Session clip with two notes and a loop.
   <VelocityAmount Value="0" />          <!-- launch: 0..1, how much the launching note's velocity
                                              changes the clip's volume. 0 = not at all -->
 
-  <FollowAction>                        <!-- follow actions: not tested. Names match Live's UI:
-                                             what to do after the clip played FollowTime beats -->
-    <FollowTime Value="4" />            <!-- beats (inferred: 4 = 1 bar, Live's default) -->
-    <IsLinked Value="true" />
-    <LoopIterations Value="1" />
-    <FollowActionA Value="4" />
-    <FollowActionB Value="0" />
+  <FollowAction>                        <!-- what to do after the clip played FollowTime beats.
+                                             md_follow: A Next, B Stop, chance 70 / 30, time 2 bars -->
+    <FollowTime Value="4" />            <!-- beats (md_follow: 2 bars = 8) -->
+    <IsLinked Value="true" />           <!-- follow time = clip length; false once a time is typed -->
+    <LoopIterations Value="1" />        <!-- not tested -->
+    <FollowActionA Value="4" />         <!-- 4 = Next (the default), 1 = Stop (md_follow); other
+                                             values not tested -->
+    <FollowActionB Value="0" />         <!-- 0 = none -->
     <FollowChanceA Value="100" />       <!-- percent -->
     <FollowChanceB Value="0" />
-    <JumpIndexA Value="1" />
+    <JumpIndexA Value="1" />            <!-- not tested (target of a Jump action) -->
     <JumpIndexB Value="1" />
-    <FollowActionEnabled Value="false" />
+    <FollowActionEnabled Value="false" />   <!-- the Follow Action switch -->
   </FollowAction>
 
   <Grid>...</Grid>                      <!-- ignore: editor grid -->
@@ -294,13 +297,22 @@ The first part is the same as in a MIDI clip (6.1), so only what differs is anno
   <Fade Value="true" />                 <!-- short click-free fades at the clip edges are on -->
 
   <Fades>                               <!-- Arrangement clips. Crossfade example: 6.3 -->
-    <FadeInLength Value="0" />          <!-- beats; 0 = no fade (warped clips; unit for unwarped clips
-                                             not tested) -->
-    <FadeOutLength Value="0" />         <!-- beats -->
+    <!--
+      Fade lengths are CLIP TIME: beats on a warped clip, seconds on an unwarped one (measured at
+      90 BPM, pv_fades / pv_fades_w). 0 = no fade. A fade-in runs from CurrentStart, a fade-out
+      ends at CurrentEnd.
+      SHAPE, gain g over the fade's fraction x (0..1), linear amplitude:
+        skew 0, slope 0:   g = 3x^2 - 2x^3 (smoothstep), exact
+        slope range -0.9 .. 0.9 (Live's handle stops there); with skew 0, g(0.5) = 0.5 + slope / 4
+        and slope +s / -s are point mirror images. The exact law for slope or skew not 0 is open
+        (App. C); measured shapes: pv_fades, pv_fade_curve_2.
+    -->
+    <FadeInLength Value="0" />          <!-- clip time; see above -->
+    <FadeOutLength Value="0" />
     <ClipFadesAreInitialized Value="true" />  <!-- ignore -->
-    <CrossfadeInState Value="0" />      <!-- 1 = this clip is the right-hand side of a crossfade -->
-    <FadeInCurveSkew Value="0" />       <!-- curve shape; not decoded (one sample: skew 0.0477, -->
-    <FadeInCurveSlope Value="0" />      <!-- slope -0.9). 0 / 0 = Live's default curve -->
+    <CrossfadeInState Value="0" />      <!-- 1 = this clip is the right-hand side of a crossfade (6.3) -->
+    <FadeInCurveSkew Value="0" />       <!-- curve: skew = the handle moved left / right, -->
+    <FadeInCurveSlope Value="0" />      <!-- slope = up / down. 0 / 0 = smoothstep -->
     <FadeOutCurveSkew Value="0" />
     <FadeOutCurveSlope Value="0" />
     <IsDefaultFadeIn Value="true" />    <!-- the edge has Live's short default fade (a split sets this
@@ -385,7 +397,8 @@ From `au_warp_off.als` (song at 120 BPM): warp turned off on a clip at song beat
 <!--
   Clip time is now file seconds, so in the 6.1 formula u must be seconds too:
     u = seconds(x) - seconds(CurrentStart), converted with the song's tempo map (chapter 4).
-  The clip no longer follows tempo changes. Sampled; tempo changes inside an unwarped clip not tested.
+  The clip no longer follows tempo changes: under a tempo ramp it still plays the file at its
+  own rate (measured, pv_tempo_unw).
 -->
 ```
 
@@ -436,7 +449,31 @@ clips carry it between them.
   <CrossfadeInState Value="1" />        <!-- marks it as the right side of the crossfade -->
   ...
 </Fades>
-<!-- How the 1 beat is placed around the cut (before it, centred, ...) is not decoded. -->
+<!-- Where it sits: see the next example -->
+```
+
+From `au_xfade_b.als` (unwarped clips at 96 BPM, a crossfade made over a 3-beat selection, 2.3 .. 3.2) and what
+Live played (`pv_xfade_b`, audio probe):
+
+```xml
+<!-- left clip -->
+<AudioClip Id="0" Time="0">  <CurrentStart Value="0" />  <CurrentEnd Value="9" />
+  <Loop> <LoopStart Value="0" /> <LoopEnd Value="5.625" /> ... </Loop>   <!-- seconds: unwarped -->
+  <Fades> <FadeOutLength Value="1.875" /> <CrossfadeInState Value="0" /> ... </Fades>
+<!-- right clip -->
+<AudioClip Id="1" Time="9">  <CurrentStart Value="9" />  <CurrentEnd Value="16" />
+  <Loop> <LoopStart Value="0.625" /> <LoopEnd Value="5" /> ... </Loop>
+  <Fades> <FadeInLength Value="0" /> <CrossfadeInState Value="1" /> ... </Fades>
+<!--
+  Live moved the cut to the end of the selection (beat 9). What plays:
+  - The crossfade ENDS AT THE CUT. The right clip starts sounding early, by the material it has
+    before its start marker (LoopStart 0.625 s = 1 beat), so from beat 8.
+  - The left clip fades out over the same stretch, beat 8 .. 9: its stored 1.875 s are cut down
+    to the overlap that exists (inferred from this one case).
+  - Both curves are smoothstep, and the two GAINS ADD UP TO 1 (not equal power).
+  au_xfade fits the same reading (1 beat before the cut at 2.5; the right clip has 2.5 beats
+  before its start marker), not measured.
+-->
 ```
 
 ### Note expression (MPE)
@@ -497,6 +534,10 @@ From `sa_env.als`: in a Session audio clip, the track volume dips to -24 dB from
             segment has CurveControl1X/1Y/2X/2Y attributes (a curve, chapter 9).
             Two events at one Time = a jump.
           -->
+          <!-- A Session clip envelope is ABSOLUTE: while the clip plays it sets the volume and
+               overrides the fader and the track's automation (pv_ce_sess, _at, _fader). Values
+               are interpolated like automation (fader position for volume, 9.1) and repeat with
+               the clip's loop. -->
           <FloatEvent Id="0" Time="-63072000" Value="1" />
           <!-- the "default event": its Time is a fixed far-past number. It holds the value
                BEFORE the first real point. With only one real point the envelope is constant. -->
@@ -514,10 +555,30 @@ From `sa_env.als`: in a Session audio clip, the track volume dips to -24 dB from
 </Envelopes>
 ```
 
-The same element sits in arrangement clips (ce_arr), with one difference: there the `PointeeId` resolved to the
-parameter's `ModulationTarget`, not its `AutomationTarget` (sampled, 2.3). Arrangement clip envelopes seem to
-modulate the parameter rather than set it; their value range is not decoded. How a clip envelope combines with
-the track's own automation of the same parameter is in chapter 9.
+The same element sits in arrangement clips, with one difference: there the `PointeeId` resolves to the
+parameter's `ModulationTarget`, not its `AutomationTarget` (2.3), and the envelope MODULATES the parameter. From
+`pv_ce_arr_neg.als` (written by hand, then played and recorded; Live kept the hand-written event Ids):
+
+```xml
+<ClipEnvelope Id="0">
+  <EnvelopeTarget>
+    <PointeeId Value="16137" />         <!-- the track Volume's ModulationTarget -->
+  </EnvelopeTarget>
+  <Automation>
+    <Events>
+      <!--
+        Values -1 .. 1, applied on top of the current value (fader or automation):
+          volume:  fader position (7.1) * (v + 1) / 2     1 = unchanged, 0 = half the fader
+                                                           position (-17 dB from 0 dB), -1 = silent
+          pan:     p + v                                  (pv_ce_arr_pan, pv_ce_arr_pan_neg)
+        Measured with the fader at 0 dB and at -6 dB, and with constant track automation.
+      -->
+      <FloatEvent Id="900001" Time="-63072000" Value="-1" />
+      <FloatEvent Id="900002" Time="2" Value="-1" />    <!-- silent until clip beat 2 ... -->
+      <FloatEvent Id="900003" Time="10" Value="0" />    <!-- ... rising to half the fader position at 10 -->
+    </Events>
+    ...
+```
 
 ## 6.4 Evidence
 
@@ -527,16 +588,20 @@ The test sets behind each statement (Appendix A has each set's parent and the ch
 |---|---|
 | position, Session vs Arrangement | md_arr, sa_arr, au_split, tl_comp, md_clip_loop, md_loop_start1, wp_double |
 | loop and markers | md_clip_loop, md_start_marker, md_loop_start1, au_split, tl_comp |
-| unwarped clips | au_warp_off |
+| unwarped clips | au_warp_off, pv_tempo_unw (as heard under a tempo ramp) |
+| loop rule as heard | pv_loop_a, pv_loop_b, pv_loop_c, pv_loop_d, md_arr_loop2 |
 | warp markers | sa_clip, sa_arr, wp_seg_bpm, wp_double, wp_half, wp_markers, ext_sample, au_reverse |
 | file reference | tk_rec_audio, fz_freeze, au_reverse (type 3), ext_sample (type 1), sa_clip (type 5), sa_two |
 | warp modes and settings | wp_tones, wp_texture, wp_repitch, wp_complex, wp_complexpro, wp_params, wp_ram, wp_hiq_fade |
 | gain, pitch | au_gain, au_pitch |
-| fades, crossfade, reverse | au_fade_in, au_fade_out, au_fade_curve, au_split, au_xfade, au_reverse |
+| fades, crossfade, reverse | au_fade_in, au_fade_out, au_fade_curve, au_fade_curve_2, au_fade_unw, au_split, au_xfade, au_xfade_b, au_reverse |
+| fades and crossfades as heard | pv_fades, pv_fades_w, pv_fade_curve_2, pv_fade_unw, pv_xf_ref, pv_xfade_b |
 | notes | md_clip, md_note_mute, md_arr |
 | note expressions | mp_pitch, mp_press, mp_slide, cc_mpe, cc_mpe2 |
 | bank / program | cc_bank |
 | clip envelopes | sa_env, sa_env2, sa_env_clear, ce_arr, ce_cc, ce_dev, ce_midi_vol |
+| clip envelopes as heard | pv_ce_sess, pv_ce_sess_at, pv_ce_sess_fader, pv_ce_arr, pv_ce_arr_at, pv_ce_arr_fader, pv_ce_arr_neg, pv_ce_arr_pan, pv_ce_arr_pan_neg |
 | takes | tk_* |
-| name, colour, mute, launch, signature, groove | au_name, md_clip_color, md_clip_mute, md_clip_launch, md_clip_sig, gv_groove |
+| name, colour, mute, launch, signature, groove | au_name, md_clip_color, md_clip_mute, md_clip_launch, md_launch_all, md_clip_sig, gv_groove |
+| follow actions | md_follow |
 | Ids are not identities | au_move, au_reverse, au_split, wp_markers |

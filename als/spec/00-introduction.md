@@ -18,15 +18,13 @@ The chapters **are the file**: each section is a real excerpt from a test set, w
 meaning in a comment next to it, and rules and formulas in comments where the values they use are. A reader
 can go through a chapter top to bottom without looking anything up elsewhere.
 
-- The [map](map.md), right after this chapter, is the table of contents: the shape of a whole set, each element
-  pointing to the section that explains it.
 - Chapter 2 holds the rules every chapter relies on (values, ids, references, units). Chapter 3 is the order to
   read a set in, for anyone writing a converter.
-- Guides walk through one task with one real file, start to finish:
-  [Which sample plays at song beat x?](guide-audio-at-beat.md)
 - Each chapter ends with an **evidence** table: the test sets behind its statements.
 - Everything not yet known is in one place, [Appendix C](C-open.md), sorted by how much it matters for reading,
   each item with a proposed test case.
+- Every built-in device's parameters (path, Live's name, stored unit, range, default) are listed in
+  [Appendix D](D-device-parameters.md), with the same data as `data/device-parameters.csv`.
 
 ## Scope
 
@@ -36,10 +34,12 @@ can go through a chapter top to bottom without looking anything up elsewhere.
   clips: position, loop, audio files, warping, fades, gain, pitch, notes, note expressions, bank / program, clip
   envelopes (6), mixer and routing (7), arrangement clips, session clips and scenes, take lanes and comping,
   freeze (8), automation (9), devices: identity, parameters, racks, drum pads, VST3 plugins with their state as a
-  blob, sidechain, Simpler (10), locators (11).
-- **Not covered:** the meaning of most built-in device parameters beyond "the value Live shows" (10.3), Max for
-  Live devices, VST2 / AU plugins, video, Link / Push / control-surface state, sets made by Live 10 or 12. See
-  Appendix C.
+  blob, sidechain, Simpler (10), locators (11), the parameters of all 77 built-in and Max for Live devices (D).
+- **How it sounds**, where a reader needs it to reproduce playback: the tempo of ramps, how volume and pan
+  automation, curves, fades and crossfades are shaped, the pan law, how clip envelopes combine with automation,
+  and how looped clips repeat. These were measured (below).
+- **Not covered:** what a device does to the sound, the inside of Max for Live patches, VST2 / AU plugins,
+  video, Link / Push / control-surface state, sets made by Live 10 or 12. See Appendix C.
 
 ## How the data was obtained
 
@@ -47,12 +47,22 @@ Black-box differential analysis. Each test set is derived from a parent set by *
 script running inside Live (through Live's public Remote Script API) or by hand following written steps.
 Comparing each pair element by element shows which values encode that change. Every statement in this document
 is backed by such pairs, listed in the evidence table of its chapter; [Appendix A](A-test-vectors.md) lists
-every case with its parent and the change made. Some playback questions were answered by playing hand-written
-sets into a virtual MIDI port and recording what Live sent (`cc_*`, 9.4). No Live code was disassembled.
+every case with its parent and the change made. No Live code was disassembled.
 
-**The corpus** is the set of test cases in Appendix A: 169 sets (`base`, 163 one-change cases and 5 playback
-probes), all descended from `base`. Four more cases produced no file (the change was not stored, or Live refused
-it). Statements about "every set" or "the corpus" refer to the 169, and were checked against all of them.
+Playback questions were answered with **probes**: a set written by hand (or changed by hand from a Live-made
+parent), opened in Live, played, and what Live sent was recorded, then Live saved the set again.
+
+- **MIDI probes** (`cc_*`, 9.4) play into a virtual MIDI port.
+- **Audio probes** (`pv_*`) play test files and record Live's main output inside Live (input "Resampling"). The
+  test file `pr_ramp.wav` has a constant left channel (0.5) and a ramp on the right (0.5 x position in the
+  file), so every recorded sample tells both the gain applied and which sample of the file was playing.
+  Accuracy: 0.01 dB and a fraction of a sample. They live in a second project, `probe Project/`, rooted in
+  `pr_seed` (a copy of `base`).
+
+**The corpus** is the set of test cases in Appendix A: 432 sets (`base`, its copy `pr_seed`, 425 one-change
+cases including 33 audio probes, and 5 MIDI probes), all descended from `base`. Six more cases produced no file
+(the change was not stored, or Live refused it). Statements about "every set" or "the corpus" refer to the 432,
+and were checked against all of them.
 
 ## Notation
 

@@ -2,7 +2,7 @@
 
 Effects and instruments on a track: the device list, the fields every device has, parameters, racks, plugins,
 sidechains and Simpler. The track's mixer is not a device in this sense (chapter 7); device automation is in 9.3.
-This chapter does not list every device's parameters (10.3 says how to find them).
+Every built-in device's parameters are listed in [Appendix D](D-device-parameters.md).
 
 **Words used in the comments.** *ignore* = carries no music: skip it when reading, copy it from a template when
 writing. *not tested* = no test set changed it. *inferred* = a guess that fits the data. *sampled* = seen in one
@@ -27,9 +27,10 @@ From `dv_two.als`: EQ Eight, then Utility, on an audio track.
             Operator                 OriginalSimpler Simpler     PluginDevice a VST3 plugin (10.5)
             AudioEffectGroupDevice   Audio Effect Rack (10.4)
             InstrumentGroupDevice    Instrument Rack             DrumGroupDevice Drum Rack
-            MxDeviceMidiEffect       a Max for Live MIDI effect (inside a preset); not decoded
-            inside factory presets: ChannelEq, Saturator, GlueCompressor, Limiter, DrumBuss,
-            Reverb, Redux2, Drift, Amp, AutoFilter
+            MxDeviceAudioEffect, MxDeviceMidiEffect, MxDeviceInstrument   Max for Live devices
+                                     (Live 11's LFO, Shaper, Envelope Follower, Align Delay, the
+                                     DS* drums and several MIDI effects are Max for Live)
+            every other built-in device: Appendix D (77 devices, element names and parameters)
           Return tracks and the master have a device chain too, in the same place.
         -->
         <Eq8 Id="0">...</Eq8>
@@ -119,10 +120,10 @@ From `dv_eq8_gain.als`: band 1 gain of EQ Eight set to +6 dB.
 <Bands.0>
   <!--
     Built-in device parameters are parameter records (2.4) at FIXED PATHS, not looked up by the
-    name Live shows: "1 Gain A" in Live is Bands.0/ParameterA/Gain here. Values are in the unit
-    Live shows (dB, Hz, %).
-    To map a path to a name for another device: load it, compare with the API's parameter list,
-    or change one parameter and diff the sets (the method of dv_eq8).
+    name Live shows: "1 Gain A" in Live is Bands.0/ParameterA/Gain here. Most values are in the
+    unit Live shows (dB, Hz, ms); but many dB parameters store linear amplitude, % parameters a
+    fraction 0..1, and some have their own scale. Appendix D lists every built-in parameter with
+    its path, Live's name, stored unit, range and default.
   -->
   <ParameterA>                          <!-- A = the values used in Stereo mode. ParameterB: the
                                              second channel in L/R or M/S mode (inferred from Live's
@@ -133,7 +134,9 @@ From `dv_eq8_gain.als`: band 1 gain of EQ Eight set to +6 dB.
       <AutomationTarget Id="22161">...</AutomationTarget>
       <MidiCCOnOffThresholds>...</MidiCCOnOffThresholds>
     </IsOn>
-    <Mode>                              <!-- filter type, an enum; values not decoded -->
+    <Mode>                              <!-- filter type: 0 High Pass 48dB, 1 High Pass 12dB, 2 Low
+                                             Shelf (band 1 default), 3 Bell, 4 Notch, 5 High Shelf,
+                                             6 Low Pass 12dB, 7 Low Pass 48dB (App. D) -->
       <LomId Value="0" />
       <Manual Value="2" />
       <AutomationTarget Id="22162">...</AutomationTarget>
@@ -197,7 +200,7 @@ at about half, and one variation stored. Repeated fields of the macros (`.2` .. 
         </AudioToAudioDeviceChain>
       </DeviceChain>
       <BranchSelectorRange>...</BranchSelectorRange>   <!-- chain select zone (below) -->
-      <IsSoloed Value="false" />        <!-- chain solo; not tested -->
+      <IsSoloed Value="false" />        <!-- chain solo (rk_chain_solo: true) -->
       <SessionViewBranchWidth Value="55" />      <!-- ignore: view -->
       <IsHighlightedInSessionView Value="false" />   <!-- ignore: view -->
       <SourceContext>...</SourceContext>   <!-- ignore -->
@@ -233,12 +236,16 @@ at about half, and one variation stored. Repeated fields of the macros (`.2` .. 
   <ChainSelector>...</ChainSelector>    <!-- the chain selector, a parameter record 0 .. 127 (below) -->
   <ChainSelectorRelativePosition Value="-1073741824" />   <!-- ignore: view -->
   <ViewsToRestoreWhenUnfolding Value="0" />   <!-- ignore -->
-  <ReturnBranches />                    <!-- the rack's own return chains: none here. The 808 Core
-                                             Kit has two (ReturnBranch); not decoded -->
+  <ReturnBranches />                    <!-- the rack's own return chains: none here. A ReturnBranch
+                                             is a chain like the Branches (devices, MixerDevice); the
+                                             chains reach it through MixerDevice/SendInfos (below).
+                                             rk_return: Reverb in return chain "b"; the 808 Core Kit
+                                             already has one -->
   <BranchesSplitterProportion Value="0.5" />   <!-- ignore: view -->
   <ShowBranchesInSessionMixer Value="false" /> <!-- ignore: view -->
-  <LockId Value="0" />                  <!-- 0 here, 1001 / -1188285171 in the 808 Core Kit preset;
-  <LockSeal Value="0" />                     not decoded -->
+  <LockId Value="0" />                  <!-- 0 here, 1001 / -1188285171 in the 808 Core Kit preset.
+  <LockSeal Value="0" />                     Editing the factory rack (zones, return chains) set both
+                                             to 0 (inferred: a "pristine preset" seal); ignore -->
   <ChainsListWrapper LomId="0" />       <!-- ignore -->
   <ReturnChainsListWrapper LomId="0" /> <!-- ignore -->
   <MacroVariations>
@@ -264,9 +271,11 @@ at about half, and one variation stored. Repeated fields of the macros (`.2` .. 
 <!--
   MACRO MAPPINGS are not stored on the rack but on the TARGET parameter, as a KeyMidi element with
   Channel 16 and NoteOrController = macro index (2.4). Here: EQ Eight's Bands.0/ParameterA/Gain.
-  How a macro value turns into the target's value: not decoded. Sampled: Macro 1 at 63.5 of 127
-  and the gain (range -15 .. 15 dB) at 0, which fits a mapping over the full range:
-    target = Min + macro / 127 * (Max - Min)          (inferred)
+  The mapping range is the target's MidiControllerRange (2.4): the full range -15 .. 15 dB until
+  the user sets Min / Max in Map mode (rk_map_range: -10 .. 10, in the target's unit).
+    target = Min + macro / 127 * (Max - Min)
+  Read live at macro 0, 32, 64, 127 (-10, -4.96, 0.08, 10 dB). The target's own Manual is NOT
+  updated in the file when the macro moves (rk_macro_*, rk_range_*): compute it from the macro.
 -->
 ```
 
@@ -287,7 +296,10 @@ A chain's mixer and zones, from `rk_chain.als` (the first chain of an Instrument
       <Manual Value="-0.5" />           <!-- pan, -1 .. 1 -->
       ...
     </Panorama>
-    <SendInfos />                       <!-- sends to the rack's return chains; none here -->
+    <SendInfos />                       <!-- sends to the rack's return chains, one
+                                             AudioBranchSendInfo per return chain, its Send a
+                                             parameter record in LINEAR amplitude (rk_return: about
+                                             half the knob = 0.0562, -25 dB) -->
     <RoutingHelper>...</RoutingHelper>  <!-- Target "AudioOut/None", "No Output": not tested -->
     <SendsListWrapper LomId="0" />
   </MixerDevice>
@@ -295,8 +307,11 @@ A chain's mixer and zones, from `rk_chain.als` (the first chain of an Instrument
     <!--
       ZONES decide which chains get a note: only notes inside KeyRange and VelocityRange reach
       the chain; the Crossfade* values fade it in and out at the edges. BranchSelectorRange (above)
-      does the same for the ChainSelector value. Defaults below (everything passes); none of the
-      three was changed in any test set: not tested.
+      does the same for the ChainSelector value (0 .. 127). Defaults below (everything passes).
+      Changed in Live's zone editors: rk_zone_key (C1 .. B1: Min 36, Max 47, Crossfade* the same),
+      rk_zone_vel (Min 64, CrossfadeMin 80: full level from 80; the fade lies inside the zone),
+      rk_chain_select (BranchSelectorRange Max 63). RangeTypeIndex on the rack = which editor is
+      shown (view). How the crossfade curve sounds: not measured.
     -->
     <KeyRange>
       <Min Value="0" />                 <!-- MIDI notes 0 .. 127 -->
@@ -366,7 +381,9 @@ parameters added to Live's list with Configure (band 1 frequency and gain).
       <WinPosY Value="72" />
       <NumAudioInputs Value="2" />      <!-- audio buses: Pro-Q 3 has 2 inputs (inferred: main +
       <NumAudioOutputs Value="1" />          sidechain), RX 11 De-click 1 -->
-      <IsPlaceholderDevice Value="false" />   <!-- true when the plugin was missing on load; not tested -->
+      <IsPlaceholderDevice Value="false" />   <!-- stayed false when the plugin was missing on load
+                                                   (pl_missing: Uid and name changed by hand); Live
+                                                   writes a missing plugin back unchanged -->
       <Preset>
         <Vst3Preset Id="1">             <!-- Id 0 -> 1: rewritten on every change to the plugin -->
           <OverwriteProtectionNumber Value="2819" />
@@ -478,18 +495,20 @@ From `sd_route.als`: a Compressor on track 2 with its sidechain on, fed from tra
         <Target Value="AudioIn/Track.14/PostFxOut" />
         <!-- The source, as a track input routing (7.2): "AudioIn/Track.<track @Id>/<tap>".
              PostFxOut = after the source's devices (Live: "Post FX"); PreFxOut = before them
-             (sd_route_pre); PostMixerOut inferred. Default "AudioIn/None", shown "No Output". -->
+             (sd_route_pre); TrackOut = after the source's mixer (Live: "Post Mixer",
+             sd_route_post_mixer). Default "AudioIn/None", shown "No Output". -->
         <UpperDisplayString Value="1-Audio" />     <!-- display cache, ignore -->
         <LowerDisplayString Value="Post FX" />
         <MpeSettings>...</MpeSettings>
       </Routable>
-      <Volume>                          <!-- sidechain gain; not tested -->
+      <Volume>                          <!-- sidechain gain, LINEAR amplitude (sd_gain: 0.49 =
+                                             -6.2 dB). Range in App. D -->
         <LomId Value="0" />
         <Manual Value="1" />
         ...
       </Volume>
     </RoutedInput>
-    <DryWet>                            <!-- sidechain dry / wet; not tested -->
+    <DryWet>                            <!-- sidechain mix, fraction 0 .. 1 (sd_gain: 0.3) -->
       <LomId Value="0" />
       <Manual Value="1" />
       ...
@@ -527,7 +546,8 @@ sample and arms it.
           <Volume Value="1" />          <!-- not tested -->
           <Link Value="false" />
           <SampleStart Value="0" />     <!-- samples: the region that plays. 26200 = the file's last -->
-          <SampleEnd Value="26200" />   <!-- sample (DefaultDuration 26201). Inferred -->
+          <SampleEnd Value="26200" />   <!-- sample (DefaultDuration 26201). sm_region: 6550 .. 19650
+                                             (25 % .. 75 %); the loop ends follow SampleEnd -->
           <SustainLoop>...</SustainLoop>   <!-- not tested -->
           <ReleaseLoop>...</ReleaseLoop>
           <SampleRef>...</SampleRef>    <!-- THE FILE, as for an audio clip (6.2). Here type 5,
@@ -536,11 +556,16 @@ sample and arms it.
           <SlicingThreshold Value="100" />   <!-- Slice mode settings; not tested -->
           <SlicingBeatGrid Value="4" />
           <SlicingRegions Value="8" />
-          <SlicingStyle Value="0" />
+          <SlicingStyle Value="0" />    <!-- 0 Transient, 3 Manual (sm_slice_pts); 1 Beat, 2 Region
+                                             inferred from the API's order -->
           <SampleWarpProperties>...</SampleWarpProperties>
           <!-- WarpMarkers, WarpMode, IsWarped and the per-mode settings, as in an audio clip
                (6.2). sm_warp: IsWarped true, WarpMode 4 (Complex) -->
-          ...                           <!-- slice points: not decoded -->
+          ...                           <!-- slices: SlicePoints (from transients) and
+                                             ManualSlicePoints, each <SlicePoint TimeInSeconds Rank
+                                             NormalizedEnergy />; TimeInSeconds = sample index / the
+                                             file's rate (sm_slice_pts: sample 10480 = 0.2376 s).
+                                             Which list plays follows SlicingStyle (inferred) -->
         </MultiSamplePart>
       </SampleParts>
       <LoadInRam Value="false" />
@@ -551,7 +576,7 @@ sample and arms it.
                                              InterpolationMode: not tested -->
   </Player>
   <Pitch>...</Pitch>                    <!-- Pitch, Filter, Shaper, VolumeAndPan, envelopes and LFOs:
-  ...                                        Simpler's synth parameters; not decoded -->
+  ...                                        Simpler's synth parameters, listed in App. D -->
   <Globals>
     ...
     <PlaybackMode Value="0" />          <!-- 0 Classic, 1 One-Shot, 2 Slice (sm_slice: 2) -->
@@ -567,11 +592,14 @@ sample and arms it.
 |---|---|
 | device list, order, Ids | dv_eq8, dv_two, dv_move, dv_delete, dv_master_eq |
 | device on, name | dv_eq8_off, dv_eq8_name, pl_proq_off |
-| parameters by path | dv_eq8, dv_eq8_gain, ce_dev, at_dev |
+| parameters by path | dv_eq8, dv_eq8_gain, ce_dev, at_dev; every device: dv_all_*, dv_code_* (Appendix D) |
 | preset reference | rk_instr, rk_drum |
-| racks: chains, grouping | rk_audio, rk_instr, rk_group, rk_chain |
-| macros, variations, mapping | rk_macro, rk_add_macro, rk_variation, rk_map |
+| racks: chains, grouping | rk_audio, rk_instr, rk_group, rk_chain, rk_chain_solo, rk_chain_sel |
+| zones | rk_zone_key, rk_zone_vel, rk_chain_select |
+| return chains | rk_return |
+| macros, variations, mapping | rk_macro, rk_add_macro, rk_variation, rk_map, rk_map_range, rk_macro_0, rk_macro_32, rk_macro_127, rk_range_0, rk_range_32, rk_range_64, rk_range_127 |
 | drum pads | rk_drum, rk_drum_empty, rk_pad, rk_copy_pad |
-| plugins | pl_proq, pl_proq_off, pl_proq_param, pl_rx, pl_rx_param |
-| sidechain | sd_comp, sd_route, sd_route_pre |
-| Simpler | sm_load, sm_slice, sm_warp |
+| plugins | pl_proq, pl_proq_off, pl_proq_param, pl_rx, pl_rx_param, pl_missing |
+| Max for Live | m4l_max_audio, m4l_max_midi, dv_all_lfo, dv_all_ds_kick (and the other M4L sweeps) |
+| sidechain | sd_comp, sd_route, sd_route_pre, sd_route_post_mixer, sd_gain |
+| Simpler | sm_load, sm_slice, sm_warp, sm_region, sm_slice_pts |

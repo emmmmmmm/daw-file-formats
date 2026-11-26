@@ -61,7 +61,7 @@ From `base.als` (identical in every test set):
 ## 1.3 Top level of `LiveSet`
 
 From `base.als`: all children of `LiveSet`, in document order. The number on the right is the section that
-explains the element; the [map](map.md) shows the same tree one level deeper.
+explains the element.
 
 ```xml
 <LiveSet>
@@ -100,8 +100,10 @@ explains the element; the [map](map.md) shows the same tree one level deeper.
   <SoloOrPflSavedValue Value="true" />            <!-- solo / cue modes: 4.4 -->
   <SoloInPlace Value="true" />
   <CrossfadeCurve Value="2" />                    <!-- 7.4 -->
-  <LatencyCompensation Value="2" />               <!-- 2 in every test set. Perhaps Options > Delay
-                                                       Compensation; not tested -->
+  <LatencyCompensation Value="2" />               <!-- Options > Delay Compensation: 2 = on (default),
+                                                       1 = on + Reduced Latency When Monitoring,
+                                                       0 = off. Delay compensation is timing, not
+                                                       content: a reader can ignore it -->
   <HighlightedTrackIndex Value="0" />             <!-- ignore: selected track -->
   <GroovePool>...</GroovePool>                    <!-- 4.3 -->
   <AutomationMode Value="false" />                <!-- 4.4 -->
@@ -113,9 +115,10 @@ explains the element; the [map](map.md) shows the same tree one level deeper.
   <AutoColorPickerForReturnAndMasterTracks>...</AutoColorPickerForReturnAndMasterTracks>
   <ViewData Value="{}" />                         <!-- ignore -->
   <ResetNonautomatedMidiControllersOnClipStarts Value="true" />
-                                                  <!-- true in every test set; not tested. By its name: MIDI
-                                                       controllers without an envelope are reset when a clip
-                                                       starts. Would change what a MIDI track sends -->
+                                                  <!-- Options > MIDI Envelope Auto-Reset (default on).
+                                                       By its name: MIDI controllers without an envelope are
+                                                       reset when a clip starts; what is sent was not
+                                                       measured -->
   <MidiFoldIn Value="false" />                    <!-- ignore: from MidiFoldIn to MultiClipLoopBarHeight, -->
   <MidiFoldMode Value="0" />                      <!-- MIDI editor view -->
   <MultiClipFocusMode Value="false" />
@@ -138,7 +141,8 @@ explains the element; the [map](map.md) shows the same tree one level deeper.
 ```
 
 **Not stored at all** (the file stays byte-identical after the change): swing amount, metronome, Options > Lock
-Envelopes. These are application settings.
+Envelopes, Options > Chase MIDI Notes. These are application settings. Stored per set: Delay Compensation,
+Reduced Latency When Monitoring and MIDI Envelope Auto-Reset (above), Solo in Place (4.4).
 
 ## 1.4 The project folder
 
@@ -172,5 +176,6 @@ are referenced where they are unless the user runs *Collect All and Save*.
 | root element, version fields | all (one Live version) |
 | byte-stable re-saves | batch 1 (no churn in 60 cases); sa_clip, sa_two (the `FileRef` Id) |
 | sets written by a script load | cc_bank, cc_mpe, cc_mpe2, cc_smoke, cc_sweep |
-| settings not stored | so_swing, so_metro, lk_lock (no file change) |
+| settings not stored | so_swing, so_metro, lk_lock, so_chase, so_chase_back (no file change) |
+| Options stored per set | so_delay_comp, so_reduced_latency, so_reset_cc, so_solo_in_place (each with a `_back` set) |
 | project folder | tk_rec_audio (Recorded), fz_freeze (Freeze), au_reverse (Reverse) |

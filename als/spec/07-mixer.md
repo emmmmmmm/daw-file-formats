@@ -97,8 +97,13 @@ at its default.
                                              their old values: read only the ones for PanMode -->
   <Pan>
     <LomId Value="0" />
-    <Manual Value="0" />                <!-- -1 = left, 0 = centre, 1 = right. How Live pans a stereo
-                                             signal with one knob (pan law) is not described here -->
+    <Manual Value="0" />                <!-- -1 = left, 0 = centre, 1 = right.
+                                             PAN LAW (measured, mono and stereo sources alike):
+                                               left gain  = sqrt(2) * cos(pi/4 * (p + 1))
+                                               right gain = sqrt(2) * sin(pi/4 * (p + 1))
+                                             equal power; each channel 0 dB at the centre, +3 dB
+                                             at its own side, silent at the other. Automation
+                                             moves p linearly (9.2) -->
     <MidiControllerRange>...</MidiControllerRange>         <!-- -1 .. 1 -->
     <AutomationTarget Id="16134">...</AutomationTarget>
     <ModulationTarget Id="16135">...</ModulationTarget>
@@ -122,7 +127,11 @@ at its default.
         0.0003162277571 = -70 dB = the bottom of the fader, shown as -inf
         0.1995263398    = -14 dB
         1.99526238      = +6 dB, the top
-      The fader POSITION (0..1, as the Live API reports it) is not stored:
+      The fader POSITION p (0..1, as the Live API reports it) is not stored, but automation
+      interpolates in it (9.2), so a reader needs the curve (from the API's display strings):
+        p >= 0.4:          dB = 40 * p - 34                      exact (0.85 = 0 dB, 1 = +6 dB)
+        0.03 <= p < 0.4:   dB = -200 * p^2 + 202 * p - 66.8      within 0.05 dB (exact at 0.01 steps)
+        p < 0.03:          table below the excerpt; p = 0 is -inf
       API 0.5 was saved as 0.1995263398 (-14 dB), API 0.85 as 1 (0 dB).
     -->
     <MidiControllerRange>
@@ -144,6 +153,12 @@ at its default.
   <SendsListWrapper LomId="0" />        <!-- ignore -->
 </Mixer>
 ```
+
+The fader curve below position 0.03, as Live displays it:
+
+| fader position | 0.000 | 0.003 | 0.006 | 0.009 | 0.012 | 0.015 | 0.018 | 0.021 | 0.024 | 0.027 | 0.030 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| dB | -inf | -68.755 | -67.667 | -66.7 | -65.704 | -64.755 | -63.9 | -63.094 | -62.308 | -61.586 | -60.92 |
 
 ## 7.2 Routing
 
@@ -187,12 +202,17 @@ AudioInputRouting/Target
 
 MidiInputRouting/Target
   MidiIn/External.All/-1           all MIDI inputs, all channels (default)
+  MidiIn/External.Dev:<port>/<ch>  one input port by its name; <ch> = channel, 0-based (2 = Ch. 3),
+                                   -1 = all channels. The computer keyboard is a port too:
+                                   MidiIn/External.Dev:Computer Keyboard/-1
+  MidiIn/Track.<id>/TrackOut       the MIDI output of another track (Live shows "Post Mixer")
 MidiOutputRouting/Target
   MidiOut/None                     no MIDI output (default)
+  MidiOut/External.Dev:<port>/<ch> an output port by name; <ch> 0-based (1 = Ch. 2)
+  MidiOut/Track.<id>/TrackIn       the input of another MIDI track
 ```
 
-Other MIDI targets (a port, a channel, another track) are not decoded yet. Interface channel numbers depend on
-the computer that saved the set: keep them as labels.
+Port names and interface channel numbers depend on the computer that saved the set: keep them as labels.
 
 ## 7.3 Pre / post fader sends, return tracks
 
@@ -220,8 +240,10 @@ A return track has sends too, one per return including itself. From `tr_return.a
           <Manual Value="0.0003162277571" />   <!-- -inf: the default -->
           ...
         </Send>
-        <Active Value="false" />               <!-- false on returns: the send knob is disabled.
-                                                    Turning it on (return -> return): not tested -->
+        <Active Value="false" />               <!-- false on returns by default. Setting the send from
+                                                    return A to B through the API (mx_return_send)
+                                                    changed Send/Manual but left Active false: what
+                                                    Active switches is open (App. C) -->
       </TrackSendHolder>
     </Sends>
 ```
@@ -308,9 +330,12 @@ The **cue** (preview) channel, from `mx_cue_vol.als`:
 |---|---|
 | volume | mx_vol, mx_master_vol, mx_return_vol |
 | pan, split stereo | mx_pan, mx_return_vol, mx_split |
+| fader curve | the Live API's display strings (`DeviceParameter.str_for_value`) |
+| volume and pan as heard (audio probes) | pv_ref, pv_vol_down, pv_vol_up, pv_vol_zero, pv_pan, pv_pan_mono |
 | mute, solo | tr_mute, tr_off, tr_solo |
 | audio outputs | base, gr_group, rt_out_sends, rt_out_ext, rt_out_track, rt_out_return (refused by Live: no file) |
 | audio inputs | base, rt_in_ch, rt_in_resample, rt_in_none, sd_route |
-| sends, returns, pre / post | mx_send, mx_send_pre, tr_return, tr_return2, tr_del_return |
+| MIDI inputs and outputs | rt_midi_in_port, rt_midi_in_kbd, rt_midi_in_track, rt_midi_out_port, rt_midi_track |
+| sends, returns, pre / post | mx_send, mx_send_pre, tr_return, tr_return2, tr_del_return, mx_return_send |
 | crossfader | mx_xfade_a, mx_crossfader |
 | master, cue | mx_master_vol, mx_cue_vol |

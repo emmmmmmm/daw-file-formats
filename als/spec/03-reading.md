@@ -32,9 +32,9 @@ A set holds both of Live's views at once, and they are independent:
   clips with their track and scene, do not place it on the timeline.
 
 A track plays the Arrangement unless a Session clip was launched on it (Live then lights "Back to Arrangement").
-`<Track>/SavedPlayingSlot` is -1 in a fresh set and holds a slot index after a Session clip was recorded or
-played (8.2, inferred). Whether that means the track was cut off from the Arrangement when the set was saved is not
-decoded: assume the Arrangement.
+`<Track>/SavedPlayingSlot` says which: -1 or -2 = the Arrangement, a slot index = the Session clip in that slot,
+also when the transport is stopped (8.2). For "the song", read the Arrangement anyway; report tracks that were
+following a Session clip.
 
 ## 3.3 Recipe: what plays on a track at song beat x
 
@@ -45,9 +45,10 @@ decoded: assume the Arrangement.
 3. Skip it if it is **muted** (`Disabled` true, 6.1).
 4. **Clip time** at x: the formula in 6.1 (`Loop`). Audio: clip beat -> file seconds through the warp markers,
    and which file (6.2). MIDI: the notes with `Time <= t < Time + Duration` sound (6.1).
-5. Apply the clip's gain, pitch and fades (6.2) and its clip envelopes (6.3). Envelopes in Arrangement clips
-   modulate rather than set the value (2.3, sampled).
-6. Apply the track's devices (10), then the mixer (7.1) with each parameter's value at x (automation, 9.1).
+5. Apply the clip's gain, pitch and fades (6.2: smoothstep curves, lengths in clip time) and its clip envelopes
+   (6.3): a Session clip envelope sets the value, an arrangement clip envelope modulates it (-1 .. 1).
+6. Apply the track's devices (10), then the mixer (7.1) with each parameter's value at x (automation, 9.1;
+   volume moves in fader position, pan with the pan law of 7.1).
 7. Send the result to the output target (7.2) and, through the sends, to the return tracks (7.3).
 
 Take lanes (8.4) do **not** play: only the main lane does. A comp is already copied into the main lane.
@@ -59,9 +60,10 @@ Everything on the Arrangement is in song beats. Wall-clock time needs the tempo 
 ```
 seconds(x) = integral from 0 to x of 60 / bpm(b) db
 constant tempo:  seconds(x) = x * 60 / bpm        sample position = seconds * the target's sample rate
+between two tempo points Live holds the tempo for each 16th note (4.1):
+                 seconds(x) = sum over the quarters q = 0, 0.25, ... below x of 0.25 * 60 / bpm(q)
+                              (the last quarter only up to x)
 ```
-
-How Live moves the tempo between two tempo points is not decoded (4.1).
 
 ## 3.5 Two copies of one value
 
@@ -106,5 +108,6 @@ The same rule for every pair:
 | topic | test sets |
 |---|---|
 | envelope wins over `Manual` | at_tempo, at_sig_change, so_tempo_frac |
-| `SavedPlayingSlot` after Session recording / playback | tk_rec_audio, tk_rec_midi, tk_rec_midi2, cc_* |
-| clips never overlap, `@Time` = `CurrentStart` | all 31 clip lists in the corpus |
+| `SavedPlayingSlot` after Session recording / playback | tk_rec_audio, tk_rec_midi, tk_rec_midi2, cc_*, sc_playing, sc_stopped, sc_back_arr, sc_back_arr_play |
+| clips never overlap, `@Time` = `CurrentStart` | all 151 clip lists in the corpus |
+| tempo between points (audio probes) | pv_tempo_up, pv_tempo_down, pv_tempo_curve |

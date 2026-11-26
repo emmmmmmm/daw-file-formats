@@ -115,16 +115,22 @@ What was playing in the Session. From `tk_rec_midi2.als`: a MIDI clip recorded i
 ```xml
 <MidiTrack Id="15">
   ...
-  <SavedPlayingSlot Value="1" />        <!-- -1 in a fresh set. After a Session clip was recorded or
-                                             played: that clip's slot index (here 1, the slot just
-                                             recorded). Inferred: the clip playing, or the last one
-                                             launched, when the set was saved -->
-  <SavedPlayingOffset Value="4" />      <!-- 4 after a 1-bar recording, 0 after playback probes.
-                                             Unit and meaning not decoded (beats into the clip?) -->
+  <SavedPlayingSlot Value="1" />        <!-- WHICH SESSION CLIP THE TRACK PLAYS:
+                                               -1  none (never launched since the set was made)
+                                               -2  stopped with the track's stop button
+                                               n   the clip in slot n: playing when the set was
+                                                   saved, or launched and left there (here 1, the
+                                                   slot just recorded). A clip launched over the
+                                                   Arrangement keeps its slot here after the
+                                                   transport stopped (sc_back_arr) -->
+  <SavedPlayingOffset Value="4" />      <!-- 4 after a 1-bar recording; 8 when the clip was launched
+                                             over the Arrangement (sc_back_arr, sc_back_arr_play);
+                                             0 while just playing (sc_playing). Unit and meaning
+                                             open (App. C) -->
 ```
 
-Whether a saved slot means the track was off the Arrangement (3.2), and whether Live resumes it on load, is open
-(App. C).
+So a slot >= 0 means the track follows that Session clip, not the Arrangement (3.2), until Back to Arrangement
+is pressed. Whether Live resumes playback on load was not tested.
 
 ## 8.3 Scenes
 
@@ -160,8 +166,9 @@ From `sc_tempo.als`: scene 2 given its own tempo, 140 BPM.
       <Tempo Value="140" />             <!-- BPM, set when the scene is launched ... -->
       <IsTempoEnabled Value="true" />   <!-- ... only if this is true. Setting a tempo turned it on -->
       <TimeSignatureId Value="201" />   <!-- signature set on launch, encoded as the song's (4.1):
-                                             201 = 4/4. Only the default seen -->
-      <IsTimeSignatureEnabled Value="false" />   <!-- not tested -->
+                                             201 = 4/4 (sc_sig: 200 = 3/4, sc_sig_tempo: 303 = 7/8) -->
+      <IsTimeSignatureEnabled Value="false" />   <!-- ... only if this is true. Setting a signature
+                                                       turned it on -->
       <LomId Value="0" />               <!-- ignore -->
       <ClipSlotsListWrapper LomId="0" />   <!-- ignore -->
     </Scene>
@@ -180,8 +187,9 @@ Arrangement, on an empty track.
   ...
   <TakeLanes>
     <TakeLanes>
-      <TakeLane Id="0">                 <!-- one lane; Id: list position (lane order vs Id with several
-                                             lanes: not tested) -->
+      <TakeLane Id="0">                 <!-- one lane per recording pass. A second pass over the same
+                                             range (tk_rec_arr2) adds lane Id 1 "MIDI 2" after lane 0
+                                             "MIDI", and the main lane gets the new take -->
         <Height Value="51" />           <!-- ignore: view -->
         <IsContentSelectedInDocument Value="false" />   <!-- ignore: selection -->
         <ClipAutomation>
@@ -261,7 +269,8 @@ Operator track of `op_arr.als` (one MIDI clip, 0 .. 4) frozen.
       <!--
         Same shape as MainSequencer (5.2): device fields to ignore, a ClipSlotList with one slot
         per scene, MonitoringEnum, the five *ModulationTarget, a Recorder. Its Sample holds the
-        render of the Arrangement. Frozen Session clips: not tested (expected in its slots).
+        render of the Arrangement. A frozen Session clip gets its render in the same slot of
+        FreezeSequencer/ClipSlotList ("OpS (Freeze)", its own file; fz_session).
       -->
       ...
       <Sample>
@@ -319,8 +328,8 @@ can edit).
 | arrangement clips, sorted, no overlap | md_arr, sa_arr, au_split, tl_comp, op_arr, all clip lists |
 | edits re-create clips | au_move, au_split, au_reverse, au_xfade, md_dup_loop, md_arr |
 | clip slots = scenes | md_clip, md_dup_slot, sa_clip, sc_create, sc_delete, sc_dup |
-| saved playing slot | tk_rec_audio, tk_rec_midi, tk_rec_midi2, cc_bank, cc_smoke |
-| scenes | sc_name, sc_tempo, sc_color, sc_create, sc_delete, sc_dup |
-| take lanes, take numbers | tk_rec_arr, tk_rec_midi, tk_rec_midi2, tk_rec_audio, tl_lane |
+| saved playing slot | tk_rec_audio, tk_rec_midi, tk_rec_midi2, cc_bank, cc_smoke, sc_playing, sc_stopped, sc_back_arr, sc_back_arr_play |
+| scenes | sc_name, sc_tempo, sc_color, sc_create, sc_delete, sc_dup, sc_sig, sc_sig_tempo |
+| take lanes, take numbers | tk_rec_arr, tk_rec_arr2, tk_rec_midi, tk_rec_midi2, tk_rec_audio, tl_lane |
 | comping | tl_comp |
-| freeze, flatten | fz_freeze, fz_flatten |
+| freeze, flatten | fz_freeze, fz_flatten, fz_session |
