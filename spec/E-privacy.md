@@ -84,7 +84,7 @@ cross-references (path tree <-> files on disk, UMID in `2106` <-> `bext`) still 
 - the save history in `2067` can be emptied.
 
 A replacement string of a different length changes the block sizes, so the sizes and the `0002` index have to be
-rebuilt and the file re-encrypted (1.2, 1.6). Pro Tools accepts such a file (there is no checksum). A replacement
+rebuilt and the file re-XORed (1.2, 1.6). Pro Tools accepts such a file (there is no checksum). A replacement
 of the **same length** avoids this: then only bytes change, in place.
 
 In the corpus, the user name only occurs as a whole path component (u32 length + name, right after the component

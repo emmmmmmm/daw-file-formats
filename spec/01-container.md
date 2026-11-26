@@ -22,10 +22,10 @@ delta = negate ? (-d) & 0xff : d
 table[j] = (j * delta) & 0xff                            for j in 0..255
 plain[i] = file[i] ^ table[index(i)]                     for i >= 0x14
 ```
-There is no checksum: Pro Tools accepts a file re-encrypted with any key byte.
+There is no checksum: Pro Tools accepts a file re-XORed with any key byte.
 
 ## 1.3 Blocks
-The decrypted content is a sequence of blocks:
+The deobfuscated content is a sequence of blocks:
 
 | offset | type | field |
 |---|---|---|

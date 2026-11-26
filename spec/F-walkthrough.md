@@ -24,11 +24,11 @@ with `table[0]` = 0 and stay plain:
              @0x1000                    @0x2000
 file         af af af fc c1 ce df 9b    5e 5e 5e 5e 5e 5e 5e 5e
 XOR with     af (table[1])              5e (table[2])
-decrypted    00 00 00 53 6e 61 70 34    00 00 00 00 00 00 00 00
+deobfuscated 00 00 00 53 6e 61 70 34    00 00 00 00 00 00 00 00
 ```
 
 ## F.2 Blocks (1.3-1.5)
-The decrypted content starts at 0x14 with the pointer block:
+The deobfuscated content starts at 0x14 with the pointer block:
 ```
 @0x14  5a  01 00  04 00 00 00  80 0f 01 00
        |   type   size 4       u32 0x10f80 = position of the 0002 index

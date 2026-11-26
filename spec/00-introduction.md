@@ -32,7 +32,7 @@ in Appendix C. No Pro Tools code was disassembled, and no Avid SDK or scripting 
 **The corpus** is the set of published test vectors (Appendix C, [`data/sessions`](../data/sessions)): 320 sessions.
 Statements about "every session" or "the corpus" refer to it.
 
-The container layer (encryption, block structure) and the clip three-point encoding were first documented by
+The container layer (XOR obfuscation, block structure) and the clip three-point encoding were first documented by
 the **ptformat** project (github.com/zamaudio/ptformat, PT 5-12). Their findings still apply.
 
 ## Notation
