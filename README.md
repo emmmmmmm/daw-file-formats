@@ -10,7 +10,7 @@ This document describes the format well enough to **read** a .ptx file without P
   the target allows;
 
 It is a description of observed data, written for people who are interested in how things work. It is not affiliated with or
-endorsed by Avid. *Pro Tools* is a trademark of Avid Technology. Other names (HEAT, Elastic Audio, AudioSuite, AAX, Kontakt, FabFilter Pro-Q …) are trademarks of their respective owners.
+endorsed by Avid. *Pro Tools* is a trademark of Avid Technology. Other names (HEAT, Elastic Audio, AudioSuite, AAX, Kontakt, FabFilter Pro-Q ...) are trademarks of their respective owners.
 
 ## Scope
 - **Version:** Pro Tools 2026.R1 (26.4.1) on Windows. The container is unchanged since PT 10 (see chapter 1);
