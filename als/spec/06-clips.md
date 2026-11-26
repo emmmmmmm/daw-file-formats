@@ -245,9 +245,9 @@ The first part is the same as in a MIDI clip (6.1), so only what differs is anno
       To find the file:
         1. by RelativePathType:
              3  RelativePath is relative to the project folder (the folder holding the .als),
-                e.g. "Samples/Recorded/1-Audio 0001 [2026-11-23 092135].wav"
+                e.g. "Samples/Recorded/1-Audio 0001 [2026-11-26 092135].wav"
              1  relative to the project folder too, but pointing outside it,
-                e.g. "../../../../../Documents/OpenPT_ext/ext.wav" (sampled)
+                e.g. "../../../../../Documents/External/ext.wav" (sampled)
              5  relative to the root of the Live Pack in LivePackName. The Core Library is at
                 <Live install>/Resources/Core Library   (this clip)
            Other values have not been seen.
@@ -423,7 +423,7 @@ From `au_reverse.als`. There is no reverse flag: Live renders a new file and poi
 
 ```xml
 <RelativePathType Value="3" />
-<RelativePath Value="Samples/Processed/Reverse/Freeze 2-Operator [2026-11-20 150039]-2 R.wav" />
+<RelativePath Value="Samples/Processed/Reverse/Freeze 2-Operator [2026-11-26 150039]-2 R.wav" />
                                         <!-- "<original file name> R.wav" -->
 <!-- Loop and warp markers are mirrored to match. A reader just plays the referenced file. -->
 ```

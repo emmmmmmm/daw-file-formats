@@ -65,7 +65,5 @@ names follow the lab's prefixes). *Audio probe* = a set written by hand, played 
 - Only Live 11.3.43 on Windows. Sets from Live 10 and 12, and macOS sets, are not verified (`MajorVersion`,
   `SchemaChangeCount`, 1.2). Devices change between versions (Appendix D).
 - `Ableton Project Info/` content (1.4).
-- Publishing: the corpus files contain absolute paths with the lab's user name and factory-preset paths with
-  third-party names (Appendix B); they need scrubbing before release, and the scrub needs a load test.
 - The audio probes measure Live 11's playback engine at 48 kHz; resampling to other rates and the HiQ / Fade
   clip options were not measured.

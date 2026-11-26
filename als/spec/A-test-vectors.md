@@ -10,7 +10,15 @@ Live refused the change; "user:" quotes the note left in a manual set's info tex
 All sets descend from `base` (one audio track, no returns, 8 scenes, 120 BPM, 4/4), made from Live 11.3.43's
 default template. The audio probes are in a second project folder, `probe Project/`, rooted in `pr_seed` (a copy
 of `base`) with the test files `pr_ramp.wav`, `pr_left.wav`, `pr_right.wav` and `pr_mono.wav`. The source of
-this table is `cases.csv` in the lab; the files are not published yet (Appendix B, C.4).
+this table is `cases.csv` in the lab.
+
+Where the files are, in [`data/`](../data/README.md):
+- every other set (388, `base` included), scrubbed, in `data/sessions/base Project/`;
+- `au_xfade_b`, `au_fade_curve_2`, `au_fade_unw` in `data/sessions/probe Project/`; their test files are not
+  shipped but written byte for byte by `make_signals.py` there;
+- the `pv_*` probes: not published as sets, their recordings as `data/probes/<set>.csv`;
+- the `pr_*` probe parents: not published (described here as the parents of the probes);
+- sets marked **not stored** / **not possible**: no file.
 
 ## Chapter 1
 

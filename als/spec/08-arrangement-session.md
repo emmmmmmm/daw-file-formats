@@ -285,7 +285,7 @@ Operator track of `op_arr.als` (one MIDI clip, 0 .. 4) frozen.
               ...
             </AudioClip>
             <!-- Both play the SAME file, Samples/Processed/Freeze/Freeze 2-Operator
-                 [2026-11-20 150039]-2.wav (1.4): the tail clip has LoopStart 4, i.e. it plays
+                 [2026-11-26 150039]-2.wav (1.4): the tail clip has LoopStart 4, i.e. it plays
                  the file from beat 4 on. Both have TakeId 2 (the freeze pass). -->
           </Events>
           ...

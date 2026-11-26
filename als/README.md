@@ -33,4 +33,4 @@ trademarks of Ableton AG; other names belong to their owners.
 | C | [Open questions](spec/C-open.md) | what is not known yet, by impact, with proposed cases |
 | D | [Device parameters](spec/D-device-parameters.md) | every parameter of the 77 built-in and Max for Live devices |
 
-Data: [`data/device-parameters.csv`](data/device-parameters.csv), the table of Appendix D with more columns.
+Data ([`data/`](data/README.md)): the scrubbed test sets, the audio probe recordings, and `device-parameters.csv`, the table of Appendix D with more columns.

@@ -154,12 +154,12 @@ base Project/
   base.als, at_curve.als, ...          the sets
   Samples/
     Recorded/                          recordings: "<track name> <nnnn> [<yyyy-mm-dd hhmmss>].wav"
-      1-Audio 0001 [2026-11-23 092135].wav
+      1-Audio 0001 [2026-11-26 092135].wav
     Processed/
       Freeze/                          freeze renders: "Freeze <track> [<yyyy-mm-dd hhmmss>]-<n>.wav"
-        Freeze 2-Operator [2026-11-20 150039]-2.wav
+        Freeze 2-Operator [2026-11-26 150039]-2.wav
       Reverse/                         reversed clips: "<file name> R.wav"
-        Freeze 2-Operator [2026-11-20 150039]-2 R.wav
+        Freeze 2-Operator [2026-11-26 150039]-2 R.wav
   Backup/                              older versions, written when Live saves over a set:
     at_curve [2026-11-20 152741].als   "<set name> [<yyyy-mm-dd hhmmss>].als". Not part of the set
   Ableton Project Info/                project metadata: only an icon (AProject.ico) here; not analysed

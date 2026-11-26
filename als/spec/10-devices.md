@@ -266,7 +266,7 @@ at about half, and one variation stored. Repeated fields of the macros (`.2` .. 
   ...
   <ExcludeMacroFromSnapshots.0 Value="false" />       <!-- variation options; not tested -->
   ...
-  <AreMacroVariationsControlsVisible Value="false" /> <!-- ignore: view -->
+  <AreMacroVariationsControlsVisible Value="true" />  <!-- ignore: view -->
 </AudioEffectGroupDevice>
 <!--
   MACRO MAPPINGS are not stored on the rack but on the TARGET parameter, as a KeyMidi element with
