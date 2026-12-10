@@ -27,7 +27,7 @@ endorsed by Avid. Pro Tools is a trademark of Avid Technology.
 Black-box differential analysis. Sessions were made by hand in Pro Tools, each derived from a parent session by
 **one** change (move a clip, set a fader, add a fade ...). Comparing each pair block by block shows which bytes
 encode that change. Every field is backed by such a pair, listed as a test vector at the end of each chapter and
-in Appendix C. No Pro Tools code was disassembled, and no Avid SDK or scripting API was used.
+in Appendix C. No Pro Tools code was disassembled, and no Avid SDK or scripting API (incl. PTSL) was used.
 
 **The corpus** is the set of published test vectors (Appendix C, [`data/sessions`](../data/sessions)): 320 sessions.
 Statements about "every session" or "the corpus" refer to it.
