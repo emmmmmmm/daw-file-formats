@@ -1,16 +1,12 @@
 # Pro Tools session format (.ptx)
 
-The `.ptx` file format holds the arrangement, edits, mix and automation of a production, potentially years of
-work. The format is closed and undocumented, and only Pro Tools reads it. When a licence lapses, a version stops
-running, or the software goes away, the audio files survive but the session that gives them meaning does not.
+A `.ptx` file is stored in a closed binary format: XOR-obscured, block-structured, and read by nothing but Pro Tools. This document describes the format well enough to **read** the bulk of a typical session without Pro Tools software.
+See the [project README](../README.md) for why.
 
-This document describes the format well enough to **read** a .ptx file without Pro Tools. It has two goals:
-- **long-term availability:** keep archived sessions readable regardless of the software that wrote them.
-- **interoperability:** move a session into other tools (AAF, Json, a plain-text dump) as faithfully as
-  the target allows.
-
-No Avid SDK or scripting API (incl. PTSL) has been used, nothing has been disassembled - this is a description of observed data only.
-It is not affiliated with or endorsed by Avid. *Pro Tools* is a trademark of Avid Technology. Other names (HEAT, Elastic Audio, AudioSuite, AAX, Kontakt, FabFilter Pro-Q ...) are trademarks of their respective owners.
+No Avid SDK or scripting API (incl. PTSL) has been used, nothing has been disassembled - this is a description of
+observed data only. It is not affiliated with or endorsed by Avid. *Pro Tools* is a trademark of Avid Technology.
+Other names (HEAT, Elastic Audio, AudioSuite, AAX, Kontakt, FabFilter Pro-Q ...) are trademarks of their respective
+owners.
 
 ## Scope
 - **Version:** Pro Tools 2026.R1 (26.4.1) on Windows. The container is unchanged since PT 10 (see chapter 1);

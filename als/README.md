@@ -4,7 +4,8 @@ A Live Set holds the arrangement, session clips, mix and automation of a product
 so it opens with any tool, but nothing documents what the values mean: units, which of two copies wins, which
 IDs are references, how loop values and warp markers turn into "this second of that file plays now".
 
-This document describes the format well enough to **read** a set without Live. The chapters are annotated
+This document describes the format well enough to **read** a set without Live. See the
+[project README](../README.md) for why. The chapters are annotated
 XML: real excerpts from a corpus of test sets, with every value's unit and meaning in a comment next to it, and
 an evidence table per chapter. Where reading a set needs to know how Live plays it (tempo ramps, automation
 curves, fades, pan law, clip envelopes), that was measured.
